@@ -8,27 +8,23 @@ License: GPL V3
 """
 
 import sys
-import os
 import re
 import subprocess
 import threading
 import gettext
 import locale
 from datetime import datetime
-from pathlib import Path
 
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Gtk, Adw, GLib, Gio, Gdk
+from gi.repository import Gtk, Adw, GLib, Gdk
 
 
 # Translation setup
 TEXTDOMAIN = 'grub-btrfs-timeshift'
 LOCALEDIR = '/usr/share/locale'
 
-# What /etc/timeshift/restore-hooks.d/50-reinstall-grub prints when it fails.
-GRUB_HOOK_FAILURE = 'grub-btrfs-timeshift: boot loader not reinstalled:'
 
 try:
     locale.setlocale(locale.LC_ALL, '')
@@ -138,52 +134,29 @@ class GrubManager:
             return False
 
 
-class TimeshiftManager:
-    """Handles Timeshift restore operations"""
-    
+class SnapshotRestorer:
+    """Restores a snapshot through big-btrfs-snapshot"""
+
     def __init__(self, progress_callback=None):
         self.progress_callback = progress_callback
-    
-    def restore_snapshot(self, snapshot_name):
-        """Restore a specific snapshot using Timeshift"""
-        try:
-            if self.progress_callback:
-                self.progress_callback(_("Restoring the snapshot and reinstalling the boot loader..."))
-            
-            # Kill any running timeshift processes
-            subprocess.run(['killall', 'timeshift-gtk'], capture_output=True)
-            
-            # Execute timeshift restore with pkexec for privileges
-            cmd = ['pkexec', 'timeshift', '--restore', '--snapshot', snapshot_name, '--scripted', '--yes']
-            process = subprocess.Popen(cmd, stdin=subprocess.PIPE, 
-                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, 
-                                    text=True, env={"DISPLAY": os.environ.get("DISPLAY", ""), 
-                                                "XAUTHORITY": os.environ.get("XAUTHORITY", "")})
-            
-            # Send empty responses to any prompts
-            stdout, stderr = process.communicate(input='\n' * 10)
-            
-            # The restore hook that reinstalls GRUB reports through Timeshift's
-            # output, because Timeshift ignores the exit status of its hooks.
-            for line in (stdout + stderr).splitlines():
-                if line.startswith(GRUB_HOOK_FAILURE):
-                    reason = line[len(GRUB_HOOK_FAILURE):].strip()
-                    return False, _(
-                        "The system was restored, but its boot loader could not be "
-                        "reinstalled: {}. Restarting now may stop at the \"grub rescue\" "
-                        "prompt. Try the restore again, or repair the boot loader with "
-                        "BigLinux GRUB Restore from a live USB."
-                    ).format(reason)
 
-            if process.returncode == 0:
-                if self.progress_callback:
-                    self.progress_callback(_("Timeshift restoration completed"))
-                return True, stdout
-            else:
-                return False, stderr
-                
-        except Exception as e:
-            return False, str(e)
+    def restore_snapshot(self, snapshot_name):
+        """Restore a snapshot; returns (success, message to show on failure).
+
+        big-btrfs-snapshot runs the restore hooks that reinstall GRUB and puts
+        the previous system back when they fail, saying so on stderr."""
+        if self.progress_callback:
+            self.progress_callback(_("Restoring the snapshot and reinstalling the boot loader..."))
+        try:
+            result = subprocess.run(
+                ['pkexec', '/usr/bin/big-btrfs-snapshot', 'restore', snapshot_name],
+                capture_output=True, text=True, check=False,
+            )
+        except OSError as error:
+            return False, str(error)
+        if result.returncode == 0:
+            return True, result.stdout
+        return False, result.stderr.strip() or result.stdout.strip()
 
 
 class SnapshotRestoreApp(Adw.Application):
@@ -426,7 +399,7 @@ class SnapshotRestoreApp(Adw.Application):
             GLib.idle_add(self._update_status, message)
         
         # Initialize managers
-        timeshift = TimeshiftManager(progress_callback=update_progress)
+        restorer = SnapshotRestorer(progress_callback=update_progress)
         
         try:
             # Store pre-restore state
@@ -434,7 +407,7 @@ class SnapshotRestoreApp(Adw.Application):
             pre_restore_has_root = BtrfsManager.check_root_subvolume_exists()
             
             # Execute restoration
-            success, output = timeshift.restore_snapshot(self.snapshot_info['name'])
+            success, output = restorer.restore_snapshot(self.snapshot_info['name'])
             
             if success:
                 update_progress(_("Restoration completed. Checking system consistency..."))
@@ -444,8 +417,7 @@ class SnapshotRestoreApp(Adw.Application):
                 
                 GLib.idle_add(self._restoration_completed)
             else:
-                GLib.idle_add(self._restoration_failed, 
-                            _("Timeshift restoration failed: {}").format(output))
+                GLib.idle_add(self._restoration_failed, output)
                 
         except Exception as e:
             GLib.idle_add(self._restoration_failed, str(e))
