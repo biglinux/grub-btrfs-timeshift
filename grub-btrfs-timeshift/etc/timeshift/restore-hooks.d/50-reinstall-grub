@@ -9,8 +9,10 @@
 # inside the restored @ writes a loader that matches its modules.
 #
 # The exit status says whether the loader now matches the restored modules:
-# Pamac undoes its rollback on a failure. Timeshift ignores it, so a failure
-# is also printed on stdout, in the line biglinux-snapshot-restore looks for.
+# Pamac and big-btrfs-snapshot undo the restore on a failure, so it fails only
+# while the loader on the disk is still the one the previous system matches.
+# Timeshift ignores it, so a failure is also printed on stdout, in the line
+# biglinux-snapshot-restore looks for.
 
 # The new @ sits at the top level of the btrfs the snapshot lives on, which
 # the restoring tool has mounted.
@@ -40,8 +42,22 @@ mount --bind "$top/@" "$root" || fail "cannot mount $top/@"
 # install-grub looks for the EFI partition among the mounts it sees, and
 # arch-chroot mounts only the kernel filesystems. An entry marked nofail may
 # name a device that is not attached.
+#
+# fstab names the partition by UUID or PARTUUID, which a cloned disk shares:
+# the one on the disk this btrfs is on is the one that boots it.
+disk=$(lsblk -no PKNAME "$(findmnt -nvo SOURCE -T "$top")" 2>/dev/null)
+on_this_disk() {
+	[ -n "$disk" ] || return 1
+	case $1 in
+	UUID=*) column=UUID ;;
+	PARTUUID=*) column=PARTUUID ;;
+	*) return 1 ;;
+	esac
+	lsblk -rno PATH,"$column" "/dev/$disk" | awk -v id="${1#*=}" '$2 == id { print $1; exit }' | grep .
+}
 findmnt --fstab --tab-file "$root/etc/fstab" -t vfat -no SOURCE,TARGET,OPTIONS |
 	while read -r source target options; do
+		device=$(on_this_disk "$source") && source=$device
 		mount "$source" "$root$target" && continue
 		case ",$options," in
 		*,nofail,*) ;;
@@ -54,8 +70,10 @@ findmnt --fstab --tab-file "$root/etc/fstab" -t vfat -no SOURCE,TARGET,OPTIONS |
 arch-chroot "$root" install-grub || fail 'install-grub failed'
 # install-grub leaves the EFI fallback with the GRUB it replaced. The restored
 # system may predate grub-efi-fallback, so it runs the copy installed here.
+# The loader the firmware starts already matches; the fallback is used only
+# when the firmware loses its boot entries, so its failure is a warning.
 arch-chroot "$root" sh -s </usr/share/libalpm/scripts/grub-efi-fallback ||
-	fail 'the EFI fallback loader was not updated'
+	printf '%s\n' 'grub-btrfs-timeshift: the EFI fallback loader still holds the previous GRUB; the system starts from its own boot entry'
 
 # The menu restored with @ lists the restore points of its own day. A failure
 # here keeps that menu, which still boots, so it does not fail the hook.
