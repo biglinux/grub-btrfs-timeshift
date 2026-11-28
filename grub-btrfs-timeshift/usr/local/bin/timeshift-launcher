@@ -1,10 +1,15 @@
 #!/bin/bash
-# Shadows the timeshift package's launcher so the root GUI goes through the
-# btrfs-aware wrapper next to this file.
+# Shadows the timeshift package's launcher. On btrfs the restore points are
+# big-btrfs-snapshot's, which took over Timeshift's schedule, so its window
+# opens instead; elsewhere Timeshift runs as root through the btrfs-aware
+# wrapper next to this file.
 #
 # The quoting matters: unquoted, a DISPLAY or XAUTHORITY holding whitespace
 # splits into further arguments, and env reads those as more VAR=VALUE pairs
 # to place in the environment of a process about to run as root.
 
+if [[ $(findmnt -no FSTYPE /) == btrfs ]] && command -v big-btrfs-snapshot-gtk >/dev/null; then
+	exec big-btrfs-snapshot-gtk
+fi
 exec pkexec env "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
 	/usr/local/bin/timeshift-gtk "$@"
