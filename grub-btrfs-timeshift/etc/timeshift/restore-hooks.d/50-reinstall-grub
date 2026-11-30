@@ -11,8 +11,8 @@
 # The exit status says whether the loader now matches the restored modules:
 # Pamac and big-btrfs-snapshot undo the restore on a failure, so it fails only
 # while the loader on the disk is still the one the previous system matches.
-# Timeshift ignores it, so a failure is also printed on stdout, in the line
-# biglinux-snapshot-restore looks for.
+# Timeshift ignores it, so a failure is also printed on stdout, in a line
+# that starts with grub-btrfs-timeshift:, as every warning below does.
 
 # The new @ sits at the top level of the btrfs the snapshot lives on, which
 # the restoring tool has mounted.
@@ -74,23 +74,23 @@ modules_path=
 [ -x "$root/usr/lib/grub-btrfs-timeshift/grub-install" ] && modules_path=/usr/lib/grub-btrfs-timeshift:
 arch-chroot "$root" env PATH="$modules_path/usr/local/sbin:/usr/local/bin:/usr/bin" install-grub ||
 	fail 'install-grub failed'
+# From here on the loader already matches the restored modules, so a failure
+# is a warning: undoing the restore now would not match them.
+#
 # Under Secure Boot with the restored system's own sbctl keys, the loader just
-# written starts only once signed. The loader already matches the restored
-# modules, so a failure here is a warning: undoing the restore now would not
-# match them.
+# written starts only once signed.
 if [ -x "$root/usr/bin/sbctl" ] && ! arch-chroot "$root" sbctl sign-all -g; then
 	printf '%s\n' 'grub-btrfs-timeshift: sbctl could not sign the reinstalled boot loader; with Secure Boot on, sign it before restarting'
 fi
 # install-grub leaves the EFI fallback with the GRUB it replaced. The restored
 # system may predate grub-efi-fallback, so it runs the copy installed here.
-# The loader the firmware starts already matches; the fallback is used only
-# when the firmware loses its boot entries, so its failure is a warning.
+# The fallback is used only when the firmware loses its boot entries.
 arch-chroot "$root" sh -s </usr/share/libalpm/scripts/grub-efi-fallback ||
-	printf '%s\n' 'grub-btrfs-timeshift: the EFI fallback loader still holds the previous GRUB; the system starts from its own boot entry'
+	printf '%s\n' 'grub-btrfs-timeshift: the EFI fallback loader could not be updated or signed; the system starts from its own boot entry'
 # With big-secureboot, install-grub has just put the unsigned GRUB over the
 # shim in the fallback and may have put its own entry first: under Secure Boot
 # neither starts. refresh puts shim and its entry back from inside the restored
-# system. The restored modules already match, so a failure here is a warning.
+# system.
 if [ -x "$root/usr/bin/big-secureboot" ] && ! arch-chroot "$root" big-secureboot refresh; then
 	printf '%s\n' 'grub-btrfs-timeshift: big-secureboot could not put its boot loaders back; with Secure Boot on, run "sudo big-secureboot refresh" before restarting'
 fi
