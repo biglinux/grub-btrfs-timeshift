@@ -1,8 +1,8 @@
 #!/bin/bash
 # Shadows the timeshift package's launcher. On btrfs the restore points are
-# big-btrfs-snapshot's, which took over Timeshift's schedule, so its window
-# opens instead; elsewhere Timeshift runs as root through the btrfs-aware
-# wrapper next to this file.
+# big-btrfs-snapshot's, whose window also changes Timeshift's schedule where
+# Timeshift still runs one, so its window opens instead; elsewhere Timeshift
+# runs as root through the btrfs-aware wrapper next to this file.
 #
 # The quoting matters: unquoted, a DISPLAY or XAUTHORITY holding whitespace
 # splits into further arguments, and env reads those as more VAR=VALUE pairs
