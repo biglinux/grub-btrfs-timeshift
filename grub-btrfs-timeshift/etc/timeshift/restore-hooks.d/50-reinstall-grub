@@ -44,8 +44,9 @@ mount --bind "$top/@" "$root" || fail "cannot mount $top/@"
 # name a device that is not attached.
 #
 # fstab names the partition by UUID or PARTUUID, which a cloned disk shares:
-# the one on the disk this btrfs is on is the one that boots it.
-disk=$(lsblk -no PKNAME "$(findmnt -nvo SOURCE -T "$top")" 2>/dev/null)
+# the one on the disk this btrfs is on is the one that boots it. lsblk -s
+# walks down from the btrfs device, through LUKS or LVM, to that disk.
+disk=$(lsblk -snro NAME,TYPE "$(findmnt -nvo SOURCE -T "$top")" 2>/dev/null | awk '$2 == "disk" { print $1; exit }')
 on_this_disk() {
 	[ -n "$disk" ] || return 1
 	case $1 in
