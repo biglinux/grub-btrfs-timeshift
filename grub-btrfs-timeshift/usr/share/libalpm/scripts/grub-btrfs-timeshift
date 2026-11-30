@@ -127,27 +127,28 @@ if restore_pristine /etc/grub.d/41_snapshots-btrfs; then
 		'    submenu '"'"'${title_submenu}'"'"' { echo }"' \
 		'    submenu '"'"'${title_submenu}'"'"' --class calendar { echo }"'
 
+	# grub-btrfs reads the tags of a restore point only from JSON spaced the way
+	# Timeshift writes it, and Pamac writes its info.json on one line. An
+	# info.json jq cannot read shows no type, as with grub-btrfs's own reader.
+	patch_line /etc/grub.d/41_snapshots-btrfs instead \
+		'            type_snapshot=$(awk -F" : " '"'"'match($1, /^[ \t]+"tags"/) {gsub(/"|,/,"");print $2}'"'"' "$grub_btrfs_mount_point/${path_snapshot%"/"*}/$timeshift_info") # search matching string beginning "tags"' \
+		'            type_snapshot=$(jq -r '"'"'.tags // empty'"'"' "$grub_btrfs_mount_point/${path_snapshot%"/"*}/$timeshift_info" 2>/dev/null) || type_snapshot= # grub-btrfs-timeshift: any JSON spacing'
+
 	# grub-btrfs lays the entries out as a table, pipes and all, and tops it
 	# with a column header. A boot menu is read by people in a hurry, so the
-	# fields become a plain sentence and the header goes away. Each field goes
-	# through gettext: the date comes back unchanged, the type comes back
-	# translated.
+	# fields become a plain sentence and the header goes away.
 	#
-	# The emptiness test is not decoration. grub-btrfs pads every field to the
-	# width of its column heading, so a snapshot with no type arrives as
-	# spaces, trim leaves nothing, and gettext answers an empty string with the
-	# entire catalog header - Project-Id-Version and all - inside the menu
-	# title. The -- keeps a field starting with a dash from being read as an
-	# option.
-	#
-	# Timeshift records why it took a snapshot as a single letter in its
-	# info.json, and that letter is what reached the menu: a bare "O" next to a
-	# date tells nobody anything. The letters become words here, and the words
-	# are what the catalogs translate. Anything else - the date column, or a
-	# snapshot carrying several tags - passes through untouched.
+	# The type is the list of tags in info.json, such as "daily ondemand". Each
+	# tag becomes the word the catalogs translate, joined by commas. Any other
+	# field, the date among them, passes through as it is. grub-btrfs pads every
+	# field to the width of its column heading and writes N/A for a missing
+	# type; both come out empty, so gettext never gets an empty string, which
+	# it answers with the whole catalog header. A translation can hold an
+	# apostrophe ("All'avvio"), which would close the quotes GRUB reads the
+	# title in, so it is escaped the way grub_quote does.
 	# Kept to one line: patch_line detects an already-applied patch with grep
 	# -F, and a multi-line needle would match on any single line of itself.
-	translated_field='$(field=$(trim "${var}"); case "$field" in O) field="On demand";; B) field="At boot";; H) field="Hourly";; D) field="Daily";; W) field="Weekly";; M) field="Monthly";; N/A) field="";; esac; if [ -n "$field" ]; then TEXTDOMAIN=grub-btrfs-timeshift TEXTDOMAINDIR=/usr/share/locale gettext -- "$field"; fi)'
+	translated_field='$(field=$(trim "${var}"); kinds=; for tag in $field; do case "$tag" in ondemand) tag="On demand";; boot) tag="At boot";; hourly) tag="Hourly";; daily) tag="Daily";; weekly) tag="Weekly";; monthly) tag="Monthly";; *) kinds=; break;; esac; kinds="${kinds:+$kinds, }$(TEXTDOMAIN=grub-btrfs-timeshift TEXTDOMAINDIR=/usr/share/locale gettext -- "$tag")"; done; if [ -n "$kinds" ]; then printf "%s" "$kinds" | sed "s/'"'"'/'"'"'\\\\'"'"''"'"'/g"; elif [ "$field" != N/A ]; then printf "%s" "$field"; fi)'
 	patch_line /etc/grub.d/41_snapshots-btrfs instead \
 		'    title_menu="|" # "|" is for visuals only' \
 		'    title_menu=""'

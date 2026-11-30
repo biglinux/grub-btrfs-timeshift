@@ -23,8 +23,8 @@
 : $"UEFI firmware settings"
 : $"Adding boot menu entry for the UEFI firmware settings ..."
 
-# Timeshift records why it took each snapshot as a single letter; these are the
-# words those letters become before they are looked up.
+# The tags of a restore point in its info.json (ondemand, boot, hourly...)
+# become these words before they are looked up.
 : $"On demand"
 : $"At boot"
 : $"Hourly"
