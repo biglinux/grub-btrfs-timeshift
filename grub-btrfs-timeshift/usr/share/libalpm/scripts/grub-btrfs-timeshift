@@ -18,11 +18,12 @@ ExecStart=
 ExecStart=/usr/bin/grub-btrfsd --syslog --timeshift-auto
 EOF
 
-# Inside a build chroot there is no init to talk to, and the menu below is
-# generated all the same.
+# Enabling works offline, so an image built in a chroot starts the daemon too;
+# there is no init to reload or restart there, and the menu below is generated
+# all the same.
+systemctl enable grub-btrfsd.service
 if [ -d /run/systemd/system ]; then
 	systemctl daemon-reload
-	systemctl enable grub-btrfsd.service
 	systemctl restart grub-btrfsd.service
 fi
 
