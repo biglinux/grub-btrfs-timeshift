@@ -63,16 +63,6 @@ msgid "Restoring the snapshot and reinstalling the boot loader..."
 msgstr "Restaurarea instantaneului și reinstalarea încărcătorului de boot..."
 
 #
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 172
-msgid "The system was restored, but its boot loader could not be reinstalled: {}. Restarting now may stop at the \"grub rescue\" prompt. Try the restore again, or repair the boot loader with BigLinux GRUB Restore from a live USB."
-msgstr "Sistemul a fost restaurat, dar încărcătorul său de boot nu a putut fi reinstalat: {}. Repornirea acum poate opri la promptul \"grub rescue\". Încercați restaurarea din nou sau reparați încărcătorul de boot cu BigLinux GRUB Restore de pe un USB live."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 164
-msgid "Timeshift restoration completed"
-msgstr "Restaurarea Timeshift a fost finalizată."
-
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 190
 msgid "Snapshot not detected: This application only runs when booted from a Timeshift snapshot."
 msgstr "Instantaneu neidentificat: Această aplicație rulează doar atunci când este pornită dintr-un instantaneu Timeshift."
@@ -142,11 +132,6 @@ msgstr "Verificarea stării sistemului..."
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 337
 msgid "Restoration completed. Checking system consistency..."
 msgstr "Restaurare completă. Verificare consistență sistem..."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 353
-msgid "Timeshift restoration failed: {}"
-msgstr "Restaurarea Timeshift a eșuat: {}"
 
 #
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 370

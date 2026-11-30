@@ -61,16 +61,6 @@ msgid "Restoring the snapshot and reinstalling the boot loader..."
 msgstr "שחזור התמונה והתקנת מנהל האתחול מחדש..."
 
 #
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 172
-msgid "The system was restored, but its boot loader could not be reinstalled: {}. Restarting now may stop at the \"grub rescue\" prompt. Try the restore again, or repair the boot loader with BigLinux GRUB Restore from a live USB."
-msgstr "המערכת שוחזרה, אך לא ניתן היה להתקין מחדש את מנהל האתחול שלה: {}. הפעלה מחדש עכשיו עשויה לעצור בהנחיית \"grub rescue\". נסה לשחזר שוב, או לתקן את מנהל האתחול עם BigLinux GRUB Restore מ-Live USB."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 164
-msgid "Timeshift restoration completed"
-msgstr "שחזור טיימשיפט הושלם"
-
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 190
 msgid "Snapshot not detected: This application only runs when booted from a Timeshift snapshot."
 msgstr "לא זוהה צילומסך: יישום זה פועל רק כאשר הוא מופעל מצילומסך של Timeshift."
@@ -140,11 +130,6 @@ msgstr "בודק מצב מערכת..."
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 337
 msgid "Restoration completed. Checking system consistency..."
 msgstr "שחזור הושלם. בודק עקביות מערכת..."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 353
-msgid "Timeshift restoration failed: {}"
-msgstr "שחזור טיימשיפט נכשל: {}"
 
 #
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 370

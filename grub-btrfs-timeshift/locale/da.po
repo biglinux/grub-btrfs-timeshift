@@ -61,16 +61,6 @@ msgid "Restoring the snapshot and reinstalling the boot loader..."
 msgstr "Gendannelse af snapshot og geninstallation af bootloader..."
 
 #
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 172
-msgid "The system was restored, but its boot loader could not be reinstalled: {}. Restarting now may stop at the \"grub rescue\" prompt. Try the restore again, or repair the boot loader with BigLinux GRUB Restore from a live USB."
-msgstr "Systemet blev gendannet, men dets bootloader kunne ikke geninstalleres: {}. Genstart nu kan stoppe ved \"grub rescue\" prompten. Prøv gendannelsen igen, eller reparer bootloaderen med BigLinux GRUB Restore fra en live USB."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 164
-msgid "Timeshift restoration completed"
-msgstr "Timeshift-gendannelse fuldført"
-
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 190
 msgid "Snapshot not detected: This application only runs when booted from a Timeshift snapshot."
 msgstr "Øjebliksbillede ikke registreret: Denne applikation kører kun, når den er startet fra et Timeshift-øjebliksbillede."
@@ -140,11 +130,6 @@ msgstr "Kontrollerer systemtilstand..."
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 337
 msgid "Restoration completed. Checking system consistency..."
 msgstr "Gendannelse fuldført. Kontrollerer systemkonsistens..."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 353
-msgid "Timeshift restoration failed: {}"
-msgstr "Timeshift-gendannelse mislykkedes: {}"
 
 #
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 370

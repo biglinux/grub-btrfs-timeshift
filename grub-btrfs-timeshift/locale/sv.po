@@ -61,16 +61,6 @@ msgid "Restoring the snapshot and reinstalling the boot loader..."
 msgstr "Återställer ögonblicksbilden och installerar om startladdaren..."
 
 #
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 172
-msgid "The system was restored, but its boot loader could not be reinstalled: {}. Restarting now may stop at the \"grub rescue\" prompt. Try the restore again, or repair the boot loader with BigLinux GRUB Restore from a live USB."
-msgstr "Systemet har återställts, men dess bootloader kunde inte installeras om: {}. Omstart nu kan stoppa vid \"grub rescue\"-prompten. Försök återställningen igen, eller reparera bootloadern med BigLinux GRUB Restore från en live USB."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 164
-msgid "Timeshift restoration completed"
-msgstr "Timeshift-återställning slutförd"
-
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 190
 msgid "Snapshot not detected: This application only runs when booted from a Timeshift snapshot."
 msgstr "Ögonblicksbild upptäcktes inte: Denna applikation körs endast när den startas från en Timeshift-ögonblicksbild."
@@ -140,11 +130,6 @@ msgstr "Kontrollerar systemstatus..."
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 337
 msgid "Restoration completed. Checking system consistency..."
 msgstr "Återställning slutförd. Kontrollerar systemets konsistens..."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 353
-msgid "Timeshift restoration failed: {}"
-msgstr "Timeshift-återställning misslyckades: {}"
 
 #
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 370

@@ -63,16 +63,6 @@ msgid "Restoring the snapshot and reinstalling the boot loader..."
 msgstr "Palautetaan tilannekuva ja asennetaan käynnistyslataaja uudelleen..."
 
 #
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 172
-msgid "The system was restored, but its boot loader could not be reinstalled: {}. Restarting now may stop at the \"grub rescue\" prompt. Try the restore again, or repair the boot loader with BigLinux GRUB Restore from a live USB."
-msgstr "Järjestelmä palautettiin, mutta sen käynnistyslatainta ei voitu asentaa uudelleen: {}. Uudelleenkäynnistys nyt saattaa pysähtyä \"grub rescue\" -kehotteeseen. Yritä palautusta uudelleen tai korjaa käynnistyslatainta BigLinux GRUB Restore -työkalulla live-USB:ltä."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 164
-msgid "Timeshift restoration completed"
-msgstr "Aikasiirron palautus valmis"
-
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 190
 msgid "Snapshot not detected: This application only runs when booted from a Timeshift snapshot."
 msgstr "Snapshotia ei havaittu: Tämä sovellus toimii vain, kun se käynnistetään Timeshift-snapshotista."
@@ -142,11 +132,6 @@ msgstr "Tarkistetaan järjestelmän tila..."
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 337
 msgid "Restoration completed. Checking system consistency..."
 msgstr "Palautus valmis. Tarkistetaan järjestelmän johdonmukaisuus..."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 353
-msgid "Timeshift restoration failed: {}"
-msgstr "Aikasiirron palautus epäonnistui: {}"
 
 #
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 370

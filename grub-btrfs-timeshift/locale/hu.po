@@ -61,16 +61,6 @@ msgid "Restoring the snapshot and reinstalling the boot loader..."
 msgstr "A pillanatkép visszaállítása és a rendszerindító betöltő újratelepítése..."
 
 #
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 172
-msgid "The system was restored, but its boot loader could not be reinstalled: {}. Restarting now may stop at the \"grub rescue\" prompt. Try the restore again, or repair the boot loader with BigLinux GRUB Restore from a live USB."
-msgstr "A rendszert visszaállították, de a betöltője nem lett újratelepítve: {}. A mostani újraindítás a \"grub rescue\" parancssornál megakadhat. Próbálja meg újra a visszaállítást, vagy javítsa a betöltőt a BigLinux GRUB Restore segítségével egy Live USB-ről."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 164
-msgid "Timeshift restoration completed"
-msgstr "A visszaállítás befejeződött."
-
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 190
 msgid "Snapshot not detected: This application only runs when booted from a Timeshift snapshot."
 msgstr "A pillanatkép nem észlelhető: Ez az alkalmazás csak akkor fut, ha egy Timeshift pillanatképből indítják."
@@ -140,11 +130,6 @@ msgstr "Rendszerállapot ellenőrzése..."
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 337
 msgid "Restoration completed. Checking system consistency..."
 msgstr "A helyreállítás befejeződött. A rendszer konzisztenciájának ellenőrzése..."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 353
-msgid "Timeshift restoration failed: {}"
-msgstr "A Timeshift visszaállítása meghiúsult: {}"
 
 #
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 370

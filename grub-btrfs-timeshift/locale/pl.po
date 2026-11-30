@@ -61,16 +61,6 @@ msgid "Restoring the snapshot and reinstalling the boot loader..."
 msgstr "Przywracanie migawki i ponowna instalacja programu rozruchowego..."
 
 #
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 172
-msgid "The system was restored, but its boot loader could not be reinstalled: {}. Restarting now may stop at the \"grub rescue\" prompt. Try the restore again, or repair the boot loader with BigLinux GRUB Restore from a live USB."
-msgstr "System został przywrócony, ale jego program rozruchowy nie mógł zostać ponownie zainstalowany: {}. Ponowne uruchomienie może zatrzymać się na monicie \"grub rescue\". Spróbuj ponownie przywrócić system lub napraw program rozruchowy za pomocą BigLinux GRUB Restore z Live USB."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 164
-msgid "Timeshift restoration completed"
-msgstr "Przywracanie punktu przywracania zakończone."
-
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 190
 msgid "Snapshot not detected: This application only runs when booted from a Timeshift snapshot."
 msgstr "Nie wykryto migawki: Ta aplikacja działa tylko po uruchomieniu z migawki Timeshift."
@@ -140,11 +130,6 @@ msgstr "Sprawdzanie stanu systemu..."
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 337
 msgid "Restoration completed. Checking system consistency..."
 msgstr "Przywracanie zakończone. Sprawdzanie spójności systemu..."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 353
-msgid "Timeshift restoration failed: {}"
-msgstr "Przywracanie punktu przywracania nie powiodło się: {}"
 
 #
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 370

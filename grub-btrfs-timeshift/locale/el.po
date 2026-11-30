@@ -63,16 +63,6 @@ msgid "Restoring the snapshot and reinstalling the boot loader..."
 msgstr "Αποκαθιστώντας το στιγμιότυπο και επανεγκαθιστώντας τον φορτωτή εκκίνησης..."
 
 #
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 172
-msgid "The system was restored, but its boot loader could not be reinstalled: {}. Restarting now may stop at the \"grub rescue\" prompt. Try the restore again, or repair the boot loader with BigLinux GRUB Restore from a live USB."
-msgstr "Το σύστημα αποκαταστάθηκε, αλλά ο φορτωτής εκκίνησης δεν μπόρεσε να επανεγκατασταθεί: {}. Η επανεκκίνηση τώρα μπορεί να σταματήσει στην προτροπή \"grub rescue\". Δοκιμάστε ξανά την αποκατάσταση ή επισκευάστε τον φορτωτή εκκίνησης με το BigLinux GRUB Restore από ένα Live USB."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 164
-msgid "Timeshift restoration completed"
-msgstr "Η αποκατάσταση του Timeshift ολοκληρώθηκε"
-
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 190
 msgid "Snapshot not detected: This application only runs when booted from a Timeshift snapshot."
 msgstr "Δεν ανιχνεύθηκε στιγμιότυπο: Αυτή η εφαρμογή εκτελείται μόνο όταν εκκινείται από ένα στιγμιότυπο Timeshift."
@@ -142,11 +132,6 @@ msgstr "Έλεγχος κατάστασης συστήματος..."
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 337
 msgid "Restoration completed. Checking system consistency..."
 msgstr "Η αποκατάσταση ολοκληρώθηκε. Έλεγχος συνέπειας συστήματος..."
-
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 353
-msgid "Timeshift restoration failed: {}"
-msgstr "Η αποκατάσταση του Timeshift απέτυχε: {}"
 
 #
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 370
