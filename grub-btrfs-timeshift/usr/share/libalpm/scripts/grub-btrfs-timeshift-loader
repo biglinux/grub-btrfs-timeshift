@@ -41,7 +41,6 @@ if ! PATH=/usr/lib/grub-btrfs-timeshift:$PATH install-grub; then
 	printf '%s\n' 'grub-btrfs-timeshift: install-grub failed; the boot loader may not match /boot/grub' >&2
 	exit 1
 fi
-record
 
 # An encrypted /boot has a themed passphrase prompt in an image of its own,
 # which the install above replaced; its script builds it again, and does
@@ -55,3 +54,6 @@ if command -v sbctl >/dev/null && ! sbctl sign-all -g; then
 	printf '%s\n' 'grub-btrfs-timeshift: sbctl could not sign the new boot loader' >&2
 	exit 1
 fi
+# Recorded once signed: a loader left unsigned is written and signed again by
+# the next transaction.
+record
