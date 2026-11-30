@@ -9,7 +9,7 @@ Target = grub
 Type = Package
 Operation = Install
 Operation = Upgrade
-Target = grub-btrfs-timeshift
+Target = big-grub-config
 
 [Action]
 Description = Updating the EFI fallback boot loader

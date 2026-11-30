@@ -1,12 +1,12 @@
 # Maintainer: Bruno Goncalves <bigbruno@gmail.com>
 
-pkgname=grub-btrfs-timeshift
+pkgname=big-grub-config
 pkgver=$(date +%Y.%m.%d)
 pkgrel=$(date +%H%M)
 arch=('any')
 license=('GPL')
 url="https://github.com/biglinux/grub-btrfs-timeshift"
-pkgdesc="Fix to timeshift and refresh grub configuration after new snapshot"
+pkgdesc="BigLinux GRUB setup: restore points in the boot menu, the restore window, and GRUB reinstalled after a restore"
 # grub provides grub-mkconfig and grub-script-check; gettext provides the menu
 # text. The generators run under set -e, so a missing gettext does not just
 # lose a translation, it aborts the whole grub.cfg. install-grub and
@@ -14,8 +14,13 @@ pkgdesc="Fix to timeshift and refresh grub configuration after new snapshot"
 # big-recovery brings big-btrfs-snapshot, which the restore window runs, from
 # its builds of 26.11.30 on. jq reads the tags of each restore point for the
 # boot menu and the launcher's Timeshift mode.
-depends=('timeshift' 'big-recovery>=26.11.30' 'grub' 'install-grub' 'arch-install-scripts' 'grub-btrfs' 'gettext' 'inotify-tools' 'jq' 'python-gobject' 'python-psutil' 'libadwaita')
-source=("git+https://github.com/biglinux/grub-btrfs-timeshift.git")
+depends=('big-recovery>=26.11.30' 'grub' 'install-grub' 'arch-install-scripts' 'grub-btrfs' 'gettext' 'inotify-tools' 'jq' 'python-gobject' 'python-psutil' 'libadwaita')
+optdepends=('timeshift: copies of the system to another disk with rsync')
+# grub-btrfs-timeshift is the earlier name; pacman offers this package in its place.
+provides=('grub-btrfs-timeshift')
+conflicts=('grub-btrfs-timeshift')
+replaces=('grub-btrfs-timeshift')
+source=("${pkgname}::git+https://github.com/biglinux/grub-btrfs-timeshift.git")
 md5sums=(SKIP)
 if [ -e "${pkgname}.install" ];then
     install=${pkgname}.install

@@ -10,7 +10,7 @@ Target = grub
 Type = Package
 Operation = Install
 Operation = Upgrade
-Target = grub-btrfs-timeshift
+Target = big-grub-config
 
 [Action]
 Description = Building the boot menu modules into the boot loader

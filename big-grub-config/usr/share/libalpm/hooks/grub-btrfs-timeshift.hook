@@ -4,7 +4,7 @@ Operation = Install
 Operation = Upgrade
 Target = grub-btrfs
 Target = grub
-Target = grub-btrfs-timeshift
+Target = big-grub-config
 
 [Action]
 Description = Fix to timeshift and refresh grub configuration after new snapshot
