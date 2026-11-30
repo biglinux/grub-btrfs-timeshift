@@ -102,9 +102,18 @@ if restore_pristine /etc/grub.d/10_linux; then
 	patch_line /etc/grub.d/10_linux after \
 		"gnulinux-advanced-\$boot_device_id'" \
 		"    echo \"	$back_entry\""
-	patch_line /etc/grub.d/10_linux instead \
-		"    echo \"submenu '\$(gettext_printf \"Advanced options for %s\" \"\${OS}\" | grub_quote)' \\\$menuentry_id_option 'gnulinux-advanced-\$boot_device_id' {\"" \
-		"    echo \"submenu '\$(gettext_printf \"Advanced options for %s\" \"\${OS}\" | grub_quote)' \\\$menuentry_id_option 'gnulinux-advanced-\$boot_device_id' --class advanced {\""
+	# The submenu line itself changes between grub releases (2.16-4 added
+	# grub_echo_unrestricted_maybe before the brace), so it is read from the
+	# file and only the class is inserted after the entry id.
+	advanced_id="'gnulinux-advanced-\$boot_device_id'"
+	advanced_line=$(grep -F 'echo "submenu' /etc/grub.d/10_linux | grep -F "$advanced_id")
+	if [ -n "$advanced_line" ]; then
+		patch_line /etc/grub.d/10_linux instead \
+			"$advanced_line" \
+			"$(printf '%s\n' "$advanced_line" | sed "s/gnulinux-advanced-\\\$boot_device_id' /&--class advanced /")"
+	else
+		printf '%s\n' "grub-btrfs-timeshift: nothing matches in /etc/grub.d/10_linux: submenu $advanced_id" >&2
+	fi
 fi
 
 if restore_pristine /etc/grub.d/41_snapshots-btrfs; then
