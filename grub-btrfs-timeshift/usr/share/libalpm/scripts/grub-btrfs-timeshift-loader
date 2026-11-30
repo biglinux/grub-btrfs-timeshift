@@ -41,6 +41,7 @@ if ! PATH=/usr/lib/grub-btrfs-timeshift:$PATH install-grub; then
 	printf '%s\n' 'grub-btrfs-timeshift: install-grub failed; the boot loader may not match /boot/grub' >&2
 	exit 1
 fi
+record
 
 # An encrypted /boot has a themed passphrase prompt in an image of its own,
 # which the install above replaced; its script builds it again, and does
@@ -49,11 +50,9 @@ crypt_prompt=/usr/share/libalpm/scripts/grub-theme-biglinux-crypt
 [ -x "$crypt_prompt" ] && "$crypt_prompt"
 
 # Under Secure Boot with sbctl's keys an unsigned loader does not start, and
-# this transaction may not touch a path that makes sbctl's own hook run.
+# this transaction may not touch a path that makes sbctl's own hook run. A
+# failure is sbctl's to fix; writing the loader again would not sign it.
 if command -v sbctl >/dev/null && ! sbctl sign-all -g; then
-	printf '%s\n' 'grub-btrfs-timeshift: sbctl could not sign the new boot loader' >&2
+	printf '%s\n' 'grub-btrfs-timeshift: sbctl could not sign the new boot loader; run "sudo sbctl sign-all" before restarting' >&2
 	exit 1
 fi
-# Recorded once signed: a loader left unsigned is written and signed again by
-# the next transaction.
-record
