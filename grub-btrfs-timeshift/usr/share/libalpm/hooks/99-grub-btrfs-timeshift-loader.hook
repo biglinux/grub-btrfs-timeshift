@@ -1,0 +1,18 @@
+# Runs after 98-install-grub, which writes a loader without the boot menu
+# modules, and before 99-grub-efi-fallback, which copies the loader to the EFI
+# fallback. Installing or upgrading this package writes the first one.
+[Trigger]
+Type = Package
+Operation = Upgrade
+Target = grub
+
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = grub-btrfs-timeshift
+
+[Action]
+Description = Building the boot menu modules into the boot loader
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/grub-btrfs-timeshift-loader
