@@ -11,13 +11,15 @@ pre_install() {
 ## arg 1:  the new package version
 post_install() {
 	# Snapshots of @ and of Manjaro's own subvolume are not restore points a
-	# person would pick from a boot menu. Removed and appended rather than
-	# substituted: a commented-out default gives a substitution nothing to
-	# match, and the setting would then silently not apply.
+	# person would pick from a boot menu, and @.restoring is the system a
+	# restore is swapping out, gone once the restore ends. Removed and
+	# appended rather than substituted: a commented-out default gives a
+	# substitution nothing to match, and the setting would then silently not
+	# apply.
 	config=/etc/default/grub-btrfs/config
 	if [ -f "$config" ]; then
 		sed -i '/^GRUB_BTRFS_IGNORE_SPECIFIC_PATH=/d' "$config"
-		printf '%s\n' 'GRUB_BTRFS_IGNORE_SPECIFIC_PATH=("@" "Manjaro")' >>"$config"
+		printf '%s\n' 'GRUB_BTRFS_IGNORE_SPECIFIC_PATH=("@" "Manjaro" "@.restoring")' >>"$config"
 	fi
 
 	# The boot menu itself, the grub-btrfsd unit and update-grub are handled by
