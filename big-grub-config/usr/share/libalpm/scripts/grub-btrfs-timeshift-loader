@@ -5,6 +5,11 @@
 
 [ -e /etc/grub-biglinux-hooks.disabled ] && exit 0
 [ -x /usr/bin/install-grub ] || exit 0
+# Started from a restore point, grub-install would write that point's path as
+# the prefix, and the computer would stop at "grub rescue>" once it is deleted.
+case $(findmnt -no FSROOT /) in
+*/timeshift-btrfs/* | *pamac-next*) exit 0 ;;
+esac
 
 # The image install-grub writes, looked for in its order.
 image=
