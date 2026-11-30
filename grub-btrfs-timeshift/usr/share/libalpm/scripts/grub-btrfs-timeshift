@@ -139,8 +139,9 @@ if restore_pristine /etc/grub.d/41_snapshots-btrfs; then
 	# with a column header. A boot menu is read by people in a hurry, so the
 	# fields become a plain sentence and the header goes away.
 	#
-	# The type is the list of tags in info.json, such as "daily ondemand". Each
-	# tag becomes the word the catalogs translate, joined by commas. Any other
+	# The type is the list of tags in info.json, such as "daily ondemand", or
+	# their letters ("D O") in restore points older Timeshift versions wrote.
+	# Each tag becomes the word the catalogs translate, joined by commas. Any other
 	# field, the date among them, passes through as it is. grub-btrfs pads every
 	# field to the width of its column heading and writes N/A for a missing
 	# type; both come out empty, so gettext never gets an empty string, which
@@ -149,7 +150,7 @@ if restore_pristine /etc/grub.d/41_snapshots-btrfs; then
 	# title in, so it is escaped the way grub_quote does.
 	# Kept to one line: patch_line detects an already-applied patch with grep
 	# -F, and a multi-line needle would match on any single line of itself.
-	translated_field='$(field=$(trim "${var}"); kinds=; for tag in $field; do case "$tag" in ondemand) tag="On demand";; boot) tag="At boot";; hourly) tag="Hourly";; daily) tag="Daily";; weekly) tag="Weekly";; monthly) tag="Monthly";; *) kinds=; break;; esac; kinds="${kinds:+$kinds, }$(TEXTDOMAIN=grub-btrfs-timeshift TEXTDOMAINDIR=/usr/share/locale gettext -- "$tag")"; done; if [ -n "$kinds" ]; then printf "%s" "$kinds" | sed "s/'"'"'/'"'"'\\\\'"'"''"'"'/g"; elif [ "$field" != N/A ]; then printf "%s" "$field"; fi)'
+	translated_field='$(field=$(trim "${var}"); kinds=; for tag in $field; do case "$tag" in ondemand|O) tag="On demand";; boot|B) tag="At boot";; hourly|H) tag="Hourly";; daily|D) tag="Daily";; weekly|W) tag="Weekly";; monthly|M) tag="Monthly";; *) kinds=; break;; esac; kinds="${kinds:+$kinds, }$(TEXTDOMAIN=grub-btrfs-timeshift TEXTDOMAINDIR=/usr/share/locale gettext -- "$tag")"; done; if [ -n "$kinds" ]; then printf "%s" "$kinds" | sed "s/'"'"'/'"'"'\\\\'"'"''"'"'/g"; elif [ "$field" != N/A ]; then printf "%s" "$field"; fi)'
 	patch_line /etc/grub.d/41_snapshots-btrfs instead \
 		'    title_menu="|" # "|" is for visuals only' \
 		'    title_menu=""'
