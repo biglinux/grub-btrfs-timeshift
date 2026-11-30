@@ -43,5 +43,11 @@ findmnt -ln -t vfat -o TARGET | while IFS= read -r esp; do
 			rm -f "$fallback.new"
 			exit 1
 		fi
+		# Under Secure Boot with sbctl's keys a fallback enrolled on its own
+		# has to be signed again after the copy.
+		if command -v sbctl >/dev/null && ! sbctl sign-all -g; then
+			printf '%s\n' "grub-efi-fallback: sbctl could not sign $fallback" >&2
+			exit 1
+		fi
 	done
 done

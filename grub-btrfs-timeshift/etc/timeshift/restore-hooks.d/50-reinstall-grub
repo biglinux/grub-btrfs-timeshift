@@ -73,12 +73,26 @@ modules_path=
 [ -x "$root/usr/lib/grub-btrfs-timeshift/grub-install" ] && modules_path=/usr/lib/grub-btrfs-timeshift:
 arch-chroot "$root" env PATH="$modules_path/usr/local/sbin:/usr/local/bin:/usr/bin" install-grub ||
 	fail 'install-grub failed'
+# Under Secure Boot with the restored system's own sbctl keys, the loader just
+# written starts only once signed. The loader already matches the restored
+# modules, so a failure here is a warning: undoing the restore now would not
+# match them.
+if [ -x "$root/usr/bin/sbctl" ] && ! arch-chroot "$root" sbctl sign-all -g; then
+	printf '%s\n' 'grub-btrfs-timeshift: sbctl could not sign the reinstalled boot loader; with Secure Boot on, sign it before restarting'
+fi
 # install-grub leaves the EFI fallback with the GRUB it replaced. The restored
 # system may predate grub-efi-fallback, so it runs the copy installed here.
 # The loader the firmware starts already matches; the fallback is used only
 # when the firmware loses its boot entries, so its failure is a warning.
 arch-chroot "$root" sh -s </usr/share/libalpm/scripts/grub-efi-fallback ||
 	printf '%s\n' 'grub-btrfs-timeshift: the EFI fallback loader still holds the previous GRUB; the system starts from its own boot entry'
+# With big-secureboot, install-grub has just put the unsigned GRUB over the
+# shim in the fallback and may have put its own entry first: under Secure Boot
+# neither starts. refresh puts shim and its entry back from inside the restored
+# system. The restored modules already match, so a failure here is a warning.
+if [ -x "$root/usr/bin/big-secureboot" ] && ! arch-chroot "$root" big-secureboot refresh; then
+	printf '%s\n' 'grub-btrfs-timeshift: big-secureboot could not put its boot loaders back; with Secure Boot on, run "sudo big-secureboot refresh" before restarting'
+fi
 
 # The menu restored with @ lists the restore points of its own day. A failure
 # here keeps that menu, which still boots, so it does not fail the hook.
