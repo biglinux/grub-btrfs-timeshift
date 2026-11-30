@@ -38,6 +38,9 @@ fail() {
 root=$(mktemp -d) || fail 'no temporary directory'
 trap 'umount -R "$root" 2>/dev/null; rmdir "$root"' EXIT
 mount --bind "$top/@" "$root" || fail "cannot mount $top/@"
+# Inside the chroot os-prober finds this same btrfs, mounted outside it, and
+# would list the restored system a second time in the boot menu.
+GRUB_OS_PROBER_SKIP_LIST=$(findmnt -no UUID -T "$top") && export GRUB_OS_PROBER_SKIP_LIST
 
 # install-grub looks for the EFI partition among the mounts it sees, and
 # arch-chroot mounts only the kernel filesystems. An entry marked nofail may
