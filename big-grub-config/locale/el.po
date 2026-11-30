@@ -37,6 +37,10 @@ msgstr "Προσθήκη καταχώρισης μενού για τις ρυθ�
 msgid "On demand"
 msgstr "Κατ' απαίτηση"
 
+#
+msgid "Before the update"
+msgstr "Πριν από την ενημέρωση"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Κατά την εκκίνηση"

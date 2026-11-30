@@ -37,6 +37,10 @@ msgstr "Menüeintrag für die UEFI-Firmware-Einstellungen wird hinzugefügt ..."
 msgid "On demand"
 msgstr "Bei Bedarf"
 
+#
+msgid "Before the update"
+msgstr "Vor der Aktualisierung"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Beim Systemstart"

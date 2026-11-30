@@ -35,6 +35,10 @@ msgstr "Dodavanje stavke izbornika za postavke UEFI firmvera ..."
 msgid "On demand"
 msgstr "Na zahtjev"
 
+#
+msgid "Before the update"
+msgstr "Prije ažuriranja"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Pri pokretanju"

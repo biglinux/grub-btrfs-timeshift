@@ -35,6 +35,10 @@ msgstr "Lägger till menypost för inställningar för UEFI-firmware ..."
 msgid "On demand"
 msgstr "Vid behov"
 
+#
+msgid "Before the update"
+msgstr "Före uppdateringen"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Vid uppstart"

@@ -37,6 +37,10 @@ msgstr "Lisätään valikkokohta UEFI-laiteohjelmiston asetuksille ..."
 msgid "On demand"
 msgstr "Pyydettäessä"
 
+#
+msgid "Before the update"
+msgstr "Ennen päivitystä"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Käynnistyksessä"

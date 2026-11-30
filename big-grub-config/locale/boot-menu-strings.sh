@@ -26,6 +26,7 @@
 # The tags of a restore point in its info.json (ondemand, boot, hourly...)
 # become these words before they are looked up.
 : $"On demand"
+: $"Before the update"
 : $"At boot"
 : $"Hourly"
 : $"Daily"

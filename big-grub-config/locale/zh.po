@@ -37,6 +37,10 @@ msgstr "正在添加 UEFI 固件设置的启动菜单项 ..."
 msgid "On demand"
 msgstr "手动"
 
+#
+msgid "Before the update"
+msgstr "更新前"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "启动时"

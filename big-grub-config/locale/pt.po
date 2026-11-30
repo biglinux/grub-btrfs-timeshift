@@ -37,6 +37,10 @@ msgstr "Adicionando entrada de menu para as configurações do firmware UEFI ...
 msgid "On demand"
 msgstr "Sob demanda"
 
+#
+msgid "Before the update"
+msgstr "Antes da atualização"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Na inicialização"

@@ -36,6 +36,10 @@ msgid "On demand"
 msgstr "On demand"
 
 #
+msgid "Before the update"
+msgstr "Before the update"
+
+#
 msgid "At boot"
 msgstr "At boot"
 

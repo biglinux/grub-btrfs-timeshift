@@ -37,6 +37,10 @@ msgstr "Legger til menyoppføring for innstillinger for UEFI-fastvare ..."
 msgid "On demand"
 msgstr "Ved behov"
 
+#
+msgid "Before the update"
+msgstr "Før oppdateringen"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Ved oppstart"

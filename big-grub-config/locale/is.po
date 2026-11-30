@@ -37,6 +37,10 @@ msgstr "Bæti við valmyndarfærslu fyrir stillingar UEFI-fastbúnaðar ..."
 msgid "On demand"
 msgstr "Eftir þörfum"
 
+#
+msgid "Before the update"
+msgstr "Fyrir uppfærslu"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Við ræsingu"

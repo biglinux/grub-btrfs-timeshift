@@ -35,6 +35,10 @@ msgstr "Dodawanie pozycji menu dla ustawień oprogramowania układowego UEFI ...
 msgid "On demand"
 msgstr "Na żądanie"
 
+#
+msgid "Before the update"
+msgstr "Przed aktualizacją"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Przy uruchamianiu"

@@ -35,6 +35,10 @@ msgstr "Tilføjer menupunkt for UEFI-firmwareindstillingerne ..."
 msgid "On demand"
 msgstr "Efter behov"
 
+#
+msgid "Before the update"
+msgstr "Før opdateringen"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Ved opstart"

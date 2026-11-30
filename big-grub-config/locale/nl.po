@@ -37,6 +37,10 @@ msgstr "Menu-item voor de UEFI-firmware-instellingen wordt toegevoegd ..."
 msgid "On demand"
 msgstr "Op verzoek"
 
+#
+msgid "Before the update"
+msgstr "Vóór de update"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Bij opstarten"

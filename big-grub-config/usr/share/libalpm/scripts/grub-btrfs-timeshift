@@ -140,9 +140,11 @@ if restore_pristine /etc/grub.d/41_snapshots-btrfs; then
 	# grub-btrfs reads the tags of a restore point only from JSON spaced the way
 	# Timeshift writes it, and Pamac writes its info.json on one line. An
 	# info.json jq cannot read shows no type, as with grub-btrfs's own reader.
+	# The point Pamac takes before an update has its pamac.json beside it, and
+	# shows as that, whatever its tags.
 	patch_line /etc/grub.d/41_snapshots-btrfs instead \
 		'            type_snapshot=$(awk -F" : " '"'"'match($1, /^[ \t]+"tags"/) {gsub(/"|,/,"");print $2}'"'"' "$grub_btrfs_mount_point/${path_snapshot%"/"*}/$timeshift_info") # search matching string beginning "tags"' \
-		'            type_snapshot=$(jq -r '"'"'.tags // empty'"'"' "$grub_btrfs_mount_point/${path_snapshot%"/"*}/$timeshift_info" 2>/dev/null) || type_snapshot= # grub-btrfs-timeshift: any JSON spacing'
+		'            type_snapshot=$(jq -r '"'"'.tags // empty'"'"' "$grub_btrfs_mount_point/${path_snapshot%"/"*}/$timeshift_info" 2>/dev/null) || type_snapshot=; [ -f "$grub_btrfs_mount_point/${path_snapshot%"/"*}/pamac.json" ] && type_snapshot=pamac # grub-btrfs-timeshift: any JSON spacing'
 
 	# grub-btrfs lays the entries out as a table, pipes and all, and tops it
 	# with a column header. A boot menu is read by people in a hurry, so the
@@ -159,7 +161,7 @@ if restore_pristine /etc/grub.d/41_snapshots-btrfs; then
 	# title in, so it is escaped the way grub_quote does.
 	# Kept to one line: patch_line detects an already-applied patch with grep
 	# -F, and a multi-line needle would match on any single line of itself.
-	translated_field='$(field=$(trim "${var}"); kinds=; for tag in $field; do case "$tag" in ondemand|O) tag="On demand";; boot|B) tag="At boot";; hourly|H) tag="Hourly";; daily|D) tag="Daily";; weekly|W) tag="Weekly";; monthly|M) tag="Monthly";; *) kinds=; break;; esac; kinds="${kinds:+$kinds, }$(TEXTDOMAIN=grub-btrfs-timeshift TEXTDOMAINDIR=/usr/share/locale gettext -- "$tag")"; done; if [ -n "$kinds" ]; then printf "%s" "$kinds" | sed "s/'"'"'/'"'"'\\\\'"'"''"'"'/g"; elif [ "$field" != N/A ]; then printf "%s" "$field"; fi)'
+	translated_field='$(field=$(trim "${var}"); kinds=; for tag in $field; do case "$tag" in ondemand|O) tag="On demand";; pamac) tag="Before the update";; boot|B) tag="At boot";; hourly|H) tag="Hourly";; daily|D) tag="Daily";; weekly|W) tag="Weekly";; monthly|M) tag="Monthly";; *) kinds=; break;; esac; kinds="${kinds:+$kinds, }$(TEXTDOMAIN=grub-btrfs-timeshift TEXTDOMAINDIR=/usr/share/locale gettext -- "$tag")"; done; if [ -n "$kinds" ]; then printf "%s" "$kinds" | sed "s/'"'"'/'"'"'\\\\'"'"''"'"'/g"; elif [ "$field" != N/A ]; then printf "%s" "$field"; fi)'
 	patch_line /etc/grub.d/41_snapshots-btrfs instead \
 		'    title_menu="|" # "|" is for visuals only' \
 		'    title_menu=""'

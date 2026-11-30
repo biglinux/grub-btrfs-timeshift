@@ -37,6 +37,10 @@ msgstr "Ajout de l'entrée de menu pour les paramètres du micrologiciel UEFI ..
 msgid "On demand"
 msgstr "À la demande"
 
+#
+msgid "Before the update"
+msgstr "Avant la mise à jour"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Au démarrage"

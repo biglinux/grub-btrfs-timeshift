@@ -37,6 +37,10 @@ msgstr "Додавання пункту меню для налаштувань �
 msgid "On demand"
 msgstr "За запитом"
 
+#
+msgid "Before the update"
+msgstr "Перед оновленням"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Під час завантаження"

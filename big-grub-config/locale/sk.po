@@ -37,6 +37,10 @@ msgstr "Pridávanie položky ponuky pre nastavenia firmvéru UEFI ..."
 msgid "On demand"
 msgstr "Na požiadanie"
 
+#
+msgid "Before the update"
+msgstr "Pred aktualizáciou"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Pri spustení"

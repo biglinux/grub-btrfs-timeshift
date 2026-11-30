@@ -35,6 +35,10 @@ msgstr "UEFI 펌웨어 설정 메뉴 항목을 추가하는 중 ..."
 msgid "On demand"
 msgstr "수동"
 
+#
+msgid "Before the update"
+msgstr "업데이트 전"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "부팅 시"

@@ -37,6 +37,10 @@ msgstr "UEFI püsivara sätete menüükirje lisamine ..."
 msgid "On demand"
 msgstr "Nõudmisel"
 
+#
+msgid "Before the update"
+msgstr "Enne uuendamist"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Alglaadimisel"

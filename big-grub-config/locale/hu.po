@@ -35,6 +35,10 @@ msgstr "Menüelem hozzáadása az UEFI firmware beállításokhoz ..."
 msgid "On demand"
 msgstr "Igény szerint"
 
+#
+msgid "Before the update"
+msgstr "Frissítés előtt"
+
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
 msgstr "Rendszerindításkor"
