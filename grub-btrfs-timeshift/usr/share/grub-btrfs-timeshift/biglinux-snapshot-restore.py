@@ -141,10 +141,12 @@ class SnapshotRestorer:
         self.progress_callback = progress_callback
 
     def restore_snapshot(self, snapshot_name):
-        """Restore a snapshot; returns (success, message to show on failure).
+        """Restore a snapshot; returns (success, what the person must read).
 
         big-btrfs-snapshot runs the restore hooks that reinstall GRUB and puts
-        the previous system back when they fail, saying so on stderr."""
+        the previous system back when they fail. The hooks and the tool say
+        what went wrong, and what a success left to do, in lines that start
+        with their names; the rest is grub-install's progress."""
         if self.progress_callback:
             self.progress_callback(_("Restoring the snapshot and reinstalling the boot loader..."))
         try:
@@ -154,9 +156,15 @@ class SnapshotRestorer:
             )
         except OSError as error:
             return False, str(error)
+        output = result.stdout + result.stderr
+        notes = "\n".join(
+            line
+            for line in output.splitlines()
+            if line.startswith(("grub-btrfs-timeshift:", "big-btrfs-snapshot:"))
+        )
         if result.returncode == 0:
-            return True, result.stdout
-        return False, result.stderr.strip() or result.stdout.strip()
+            return True, notes
+        return False, notes or output.strip()
 
 
 class SnapshotRestoreApp(Adw.Application):
@@ -304,6 +312,9 @@ class SnapshotRestoreApp(Adw.Application):
         
         # Status label
         self.status_label = Gtk.Label()
+        # Errors and the hooks' notes are long, and worth copying.
+        self.status_label.set_wrap(True)
+        self.status_label.set_selectable(True)
         self.status_label.set_visible(False)
         content_box.append(self.status_label)
         
@@ -415,7 +426,7 @@ class SnapshotRestoreApp(Adw.Application):
                 # Check post-restore state
                 post_restore_has_root = BtrfsManager.check_root_subvolume_exists()
                 
-                GLib.idle_add(self._restoration_completed)
+                GLib.idle_add(self._restoration_completed, output)
             else:
                 GLib.idle_add(self._restoration_failed, output)
                 
@@ -428,14 +439,16 @@ class SnapshotRestoreApp(Adw.Application):
         self.progress_bar.pulse()
         return False
     
-    def _restoration_completed(self):
-        """Handle successful restoration completion"""
+    def _restoration_completed(self, notes):
+        """Handle successful restoration completion; *notes* are what the
+        restore hooks left to do, such as signing the boot loader."""
         self.is_restoring = False
         self.is_restored = True
         
         self.progress_bar.set_visible(False)
-        self.status_label.set_text(_("Restoration completed successfully! Please reboot the system."))
-        self.status_label.add_css_class("success")
+        text = _("Restoration completed successfully! Please reboot the system.")
+        self.status_label.set_text(f"{text}\n\n{notes}" if notes else text)
+        self.status_label.add_css_class("warning" if notes else "success")
         
         self.restore_button.set_sensitive(True)
         self.restore_button.set_label(_("Restart"))
