@@ -1,0 +1,15 @@
+#!/bin/sh
+# Started at login by biglinux-snapshot-detect.desktop: offers to restore the
+# snapshot the system booted from. Any other boot stops at the grep, before
+# Python and GTK load. Pamac builds that offer the same from pamac-tray at
+# login install the restore hook below; this one steps aside for them, unless
+# /etc/pamac.conf turns OfferSnapshotRestore off or the user hid the tray's
+# autostart entry.
+grep -q timeshift-btrfs/snapshots /proc/cmdline || exit 0
+
+if [ -e /etc/timeshift/restore-hooks.d/40-pamac-transaction-record ] && [ -x /usr/bin/pamac-tray ] &&
+	! grep -qiE '^[[:space:]]*OfferSnapshotRestore[[:space:]=]+false' /etc/pamac.conf 2>/dev/null &&
+	! grep -qs '^Hidden=true' "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/org.manjaro.pamac.tray.desktop"; then
+	exit 0
+fi
+exec /usr/bin/biglinux-snapshot-restore

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=BigLinux Snapshot Detect
+Comment=Offers to restore the Timeshift snapshot the system was booted from
+# Started by the desktop session, which has the display the window needs.
+Exec=/usr/lib/grub-btrfs-timeshift/snapshot-detect
+Icon=big-timeshift
+NoDisplay=true

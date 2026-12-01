@@ -1,0 +1,63 @@
+#!/bin/sh
+# Rewrites the boot loader install-grub wrote, with the modules of the boot
+# menu built in (see /usr/lib/grub-btrfs-timeshift/grub-install). It writes
+# again only when the image or boot-menu-modules changed since it last wrote.
+
+[ -e /etc/grub-biglinux-hooks.disabled ] && exit 0
+[ -x /usr/bin/install-grub ] || exit 0
+# Started from a restore point, grub-install would write that point's path as
+# the prefix, and the computer would stop at "grub rescue>" once it is deleted.
+case $(findmnt -no FSROOT /) in
+*/timeshift-btrfs/* | *pamac-next*) exit 0 ;;
+esac
+
+# The image install-grub writes, looked for in its order.
+image=
+for candidate in /boot/grub/i386-efi/core.efi /boot/grub/arm64-efi/core.efi \
+	/boot/grub/loongarch64-efi/core.efi /boot/grub/x86_64-efi/core.efi \
+	/boot/grub/i386-pc/core.img; do
+	if [ -e "$candidate" ]; then
+		image=$candidate
+		break
+	fi
+done
+[ -n "$image" ] || exit 0
+
+list=/usr/lib/grub-btrfs-timeshift/boot-menu-modules
+state=/var/lib/grub-btrfs-timeshift/loader.sha256
+checksum() { cat "$image" "$list" | sha256sum; }
+record() {
+	mkdir -p "${state%/*}"
+	checksum >"$state"
+}
+[ "$(checksum)" = "$(cat "$state" 2>/dev/null)" ] && exit 0
+
+# A loader that cannot take the modules is written without them, as
+# install-grub wrote it, and recorded: the next try waits for a new image.
+before=$(checksum)
+if ! PATH=/usr/lib/grub-btrfs-timeshift:$PATH install-grub; then
+	# install-grub refuses before writing anything where GRUB is not the
+	# loader it can find, and says why; that answer stands until the image
+	# changes.
+	if [ "$(checksum)" = "$before" ]; then
+		record
+		exit 0
+	fi
+	printf '%s\n' 'grub-btrfs-timeshift: install-grub failed; the boot loader may not match /boot/grub' >&2
+	exit 1
+fi
+record
+
+# An encrypted /boot has a themed passphrase prompt in an image of its own,
+# which the install above replaced; its script builds it again, and does
+# nothing where there is no such prompt. It reports its own failures.
+crypt_prompt=/usr/share/libalpm/scripts/grub-theme-biglinux-crypt
+[ -x "$crypt_prompt" ] && "$crypt_prompt"
+
+# Under Secure Boot with sbctl's keys an unsigned loader does not start, and
+# this transaction may not touch a path that makes sbctl's own hook run. A
+# failure is sbctl's to fix; writing the loader again would not sign it.
+if command -v sbctl >/dev/null && ! sbctl sign-all -g; then
+	printf '%s\n' 'grub-btrfs-timeshift: sbctl could not sign the new boot loader; run "sudo sbctl sign-all" before restarting' >&2
+	exit 1
+fi

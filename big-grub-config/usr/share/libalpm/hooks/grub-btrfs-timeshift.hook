@@ -1,0 +1,12 @@
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = grub-btrfs
+Target = grub
+Target = big-grub-config
+
+[Action]
+Description = Fix to timeshift and refresh grub configuration after new snapshot
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/grub-btrfs-timeshift

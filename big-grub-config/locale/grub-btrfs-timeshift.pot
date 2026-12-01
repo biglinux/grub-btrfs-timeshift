@@ -1,0 +1,168 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the grub-btrfs-timeshift package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid   ""
+msgstr  "Project-Id-Version: grub-btrfs-timeshift\n"
+        "Report-Msgid-Bugs-To: \n"
+        "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+        "Language-Team: LANGUAGE <LL@li.org>\n"
+        "Language: \n"
+        "MIME-Version: 1.0\n"
+        "Content-Type: text/plain; charset=UTF-8\n"
+        "Content-Transfer-Encoding: 8bit\n"
+
+#
+msgid   "Back to the main menu"
+msgstr  ""
+
+#
+msgid   "Restore points (snapshots)"
+msgstr  ""
+
+#
+msgid   "UEFI firmware settings"
+msgstr  ""
+
+#
+msgid   "Adding boot menu entry for the UEFI firmware settings ..."
+msgstr  ""
+
+#
+msgid   "On demand"
+msgstr  ""
+
+#
+msgid "Before the update"
+msgstr ""
+
+#
+msgid   "At boot"
+msgstr  ""
+
+#
+msgid   "Hourly"
+msgstr  ""
+
+#
+msgid   "Daily"
+msgstr  ""
+
+#
+msgid   "Weekly"
+msgstr  ""
+
+#
+msgid   "Monthly"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 151
+msgid   "Restoring the snapshot and reinstalling the boot loader..."
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 206
+msgid   "Snapshot not detected: This application only runs when booted from a "
+        "Timeshift snapshot."
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 207
+msgid   "Did you really boot into the snapshot?"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 214
+msgid   "Error"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 215
+msgid   "Could not parse snapshot information"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 250
+msgid   "Close"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 294
+msgid   "File"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 301
+msgid   "Date"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 308
+msgid   "Time"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 317
+msgid   "The system was booted from a restore point (Snapshot).\n"
+        "\n"
+        "To make this restore point the default boot option, click the button "
+        "below."
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 344
+msgid   "Restore system to this snapshot"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 412
+msgid   "Restoring..."
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 433
+msgid   "Checking system state..."
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 440
+msgid   "Restoration completed. Checking system consistency..."
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 465
+msgid   "Restoration completed successfully! Please reboot the system."
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 469
+msgid   "Restart"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 480
+msgid   "Error: {}"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 484
+msgid   "Restore System"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 493
+msgid   "Reboot Error"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 494
+msgid   "Could not restart system: {}"
+msgstr  ""
+
+#
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 501
+msgid   "OK"
+msgstr  ""
