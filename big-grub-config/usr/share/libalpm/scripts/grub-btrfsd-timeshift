@@ -1,0 +1,7 @@
+#!/bin/sh
+# Inside a build chroot there is no init to tell; the unit's condition decides
+# at the next boot.
+[ -d /run/systemd/system ] || exit 0
+# A restart stops the daemon and starts it again only while its condition,
+# Timeshift being installed, holds.
+systemctl restart grub-btrfsd.service
