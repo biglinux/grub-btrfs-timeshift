@@ -13,8 +13,9 @@ pkgdesc="BigLinux GRUB setup: restore points in the boot menu, the restore windo
 # arch-chroot reinstall the boot loader inside a restored snapshot.
 # big-recovery brings big-btrfs-snapshot, which the restore window runs, from
 # its builds of 26.11.30 on. jq reads the tags of each restore point for the
-# boot menu and the launcher's Timeshift mode.
-depends=('big-recovery>=26.11.30' 'grub' 'install-grub' 'arch-install-scripts' 'grub-btrfs' 'gettext' 'inotify-tools' 'jq' 'python-gobject' 'python-psutil' 'libadwaita')
+# boot menu. xorg-xhost lets the root Timeshift window into the Xwayland of a
+# Wayland session.
+depends=('big-recovery>=26.11.30' 'grub' 'install-grub' 'arch-install-scripts' 'grub-btrfs' 'gettext' 'inotify-tools' 'jq' 'xorg-xhost' 'python-gobject' 'python-psutil' 'libadwaita')
 optdepends=('timeshift: copies of the system to another disk with rsync')
 # grub-btrfs-timeshift is the earlier name; pacman offers this package in its place.
 provides=('grub-btrfs-timeshift')
