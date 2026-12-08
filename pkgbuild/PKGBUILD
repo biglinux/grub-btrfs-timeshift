@@ -10,8 +10,8 @@ pkgver=$(date +%Y.%m.%d)
 pkgrel=$(date +%H%M)
 arch=('any')
 license=('GPL')
-url="https://github.com/biglinux/grub-btrfs-timeshift"
-source=("${pkgbase}::git+https://github.com/biglinux/grub-btrfs-timeshift.git")
+url="https://github.com/biglinux/big-grub-config"
+source=("${pkgbase}::git+https://github.com/biglinux/big-grub-config.git")
 md5sums=(SKIP)
 
 # Copies one top-level folder of the checkout into the package.
