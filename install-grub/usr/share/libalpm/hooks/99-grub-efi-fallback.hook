@@ -1,5 +1,6 @@
-# Runs after 98-install-grub, which installs the new loader. Installing or
-# upgrading this package also repairs a fallback an earlier upgrade left old.
+# Runs after 98-install-grub, which installs the new loader, and after
+# big-grub-config's loader hook, which can write it again. Installing or
+# upgrading these packages also repairs a fallback an earlier upgrade left old.
 [Trigger]
 Type = Package
 Operation = Upgrade
@@ -9,6 +10,7 @@ Target = grub
 Type = Package
 Operation = Install
 Operation = Upgrade
+Target = install-grub
 Target = big-grub-config
 
 [Action]

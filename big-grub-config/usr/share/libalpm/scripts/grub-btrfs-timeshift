@@ -218,43 +218,8 @@ GRUB_BTRFS_SUBMENUNAME="$(TEXTDOMAIN=grub-btrfs-timeshift TEXTDOMAINDIR=/usr/sha
 GRUB_BTRFS_TITLE_FORMAT=("date" "type")
 EOF
 
-# grub-mkconfig bakes the translations into grub.cfg, so it needs the language
-# of the machine, not the one of whoever happens to be running pacman. LC_ALL
-# and LC_MESSAGES both outrank LANG, and makepkg and sudo -i are among the
-# things that set them.
-language=$(awk -F= '$1 == "LANG" { gsub(/"/, "", $2); print $2; exit }' /etc/locale.conf 2>/dev/null)
-LANG=${language:-${LANG:-C}}
-unset LC_ALL LC_MESSAGES
-export LANG
-
-# The menu is written aside and only takes the place of the working one once it
-# proves it can still boot something. Every failure above ends up visible here.
-candidate=/boot/grub/grub.cfg.biglinux-new
-if ! grub-mkconfig -o "$candidate"; then
-	rm -f "$candidate"
-	printf '%s\n' "grub-btrfs-timeshift: grub-mkconfig failed, keeping the current menu" >&2
-	exit 0
-fi
-
-refuse() {
-	printf '%s\n' "grub-btrfs-timeshift: $1, keeping the current menu" >&2
-	rm -f "$candidate"
-	exit 0
-}
-
-# A menu that does not parse sends GRUB to its rescue prompt. This catches the
-# one way the patches above can produce that: a translated label containing an
-# apostrophe, which closes the quote grub-btrfs wrapped it in.
-grub-script-check "$candidate" || refuse 'the generated menu does not parse'
-grep -qE '^[[:space:]]*(linux|linuxefi|linux16)[[:space:]]' "$candidate" ||
-	refuse 'the generated menu has no bootable entry'
-# gettext hands back the whole catalog header when it is given an empty string,
-# and a snapshot with no description does exactly that. Valid script, unreadable
-# menu.
-! grep -qF 'Project-Id-Version' "$candidate" ||
-	refuse 'the generated menu carries a catalog header'
-
-# grub.cfg can hold password hashes, which is why grub-mkconfig writes it 0600.
-# The rename is what keeps a half-written menu from ever being the live one.
-chmod 0600 "$candidate"
-mv -f "$candidate" /boot/grub/grub.cfg
+# zz-update-grub.hook writes the menu once when the transaction ends, so the
+# pacman hook only prepares the generators for it. Run any other way, as after
+# a restore, this writes the menu itself.
+[ "${1-}" = --hook ] && exit 0
+update-grub

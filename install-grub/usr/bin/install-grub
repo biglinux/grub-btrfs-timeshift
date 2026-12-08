@@ -1,0 +1,226 @@
+#!/bin/bash
+
+if [[ $EUID -ne 0 ]]; then
+    echo "$0: You must run this as root"
+    exit 2
+fi
+
+# Started from a restore point, grub-install would write that point's path as
+# the prefix, and the computer would stop at "grub rescue>" once it is deleted.
+case $(findmnt -no FSROOT /) in
+*/timeshift-btrfs/* | *pamac-next*)
+    echo "install-grub: / is a restore point; install GRUB from the system it was restored to" >&2
+    exit 1
+    ;;
+esac
+
+# --no-menu leaves the menu to zz-update-grub.hook, which writes it once when
+# the transaction ends; without that hook installed, the menu is written here.
+write_menu=true
+[[ ${1-} == --no-menu && -e /usr/share/libalpm/hooks/zz-update-grub.hook ]] && write_menu=false
+
+# big-grub-config's grub-install builds the modules of its boot menu into the
+# loader, so a restore point with older GRUB modules still starts.
+[[ -x /usr/lib/grub-btrfs-timeshift/grub-install ]] && PATH=/usr/lib/grub-btrfs-timeshift:$PATH
+
+# User interactivity
+yes_no()
+{
+  read -p "Do you want to proceed? (yes/no) " yn
+
+  case $yn in
+	yes | y ) echo ok, we will proceed;;
+	no | n ) echo exiting...;
+		exit;;
+	* ) echo invalid response;
+		exit 1;;
+  esac
+}
+
+# Get config file item
+config_item()
+{
+  for x in /etc/default/grub /etc/default/grub.d/*.cfg; do
+    if [ -e "$x" ]; then
+	# Lose any output here so we don't confuse our
+	# caller. The xen packages echo stuff here, Aargh!
+      . "$x" > /dev/null
+    fi
+  done
+  if [ "${!1+set}" = set ]; then
+    echo "${!1}"
+  else
+    return
+  fi
+}
+
+# Scan for GRUB2 on MBR
+scan_grub2()
+{
+  $debug && echo "[D] Scanning for GRUB 2 installation ..." >&2
+  if ! dd if="$1" bs=512 count=1 2>/dev/null | grep -aq GRUB; then
+    # No version of GRUB is installed.
+    echo "Warning: No version of GRUB is installed." >&2
+    return 1
+  fi
+
+  # The GRUB boot sector always starts with a JMP instruction.
+  initial_jmp="$(dd if="$1" bs=2 count=1 2>/dev/null | od -Ax -tx1 | \
+                 head -n1 | cut -d' ' -f2,3)"
+  [ "$initial_jmp" ] || return 1
+  $debug && echo "[D] JMP instructions: $initial_jmp" >&2
+  initial_jmp_opcode="${initial_jmp%% *}"
+  $debug && echo "[D] Initial JMP opcode: $initial_jmp_opcode" >&2
+  [ "$initial_jmp_opcode" = eb ] || return 1
+  initial_jmp_operand="${initial_jmp#* }"
+  $debug && echo "[D] Initial JMP operand: $initial_jmp_operand" >&2
+  case $initial_jmp_operand in
+    47|4b|4c|63)
+      # should cover all versions of GRUB 2
+      # GRUB 1 always had 48 here.
+      $debug && echo "[D] GRUB 2 installation found on: $1" >&2
+      return 0
+    ;;
+  esac
+
+  return 1
+}
+
+# scan paths using lsblk with a fallback on mount
+scan_paths() {
+    local paths path
+    paths=$(lsblk -rno parttypename,mountpoint | \
+        awk -e '/EFI\\x20\(FAT-12\/16\/32\)|EFI\\x20System/ && $2 != "" {print $2}')
+    while read -r path; do
+        [[ $'\n'$paths$'\n' == *$'\n'"$path"$'\n'* ]] || paths+=$'\n'$path
+    done < <(mount | grep -e 'efi type vfat' | cut -d' ' -f3)
+    echo $paths
+}
+
+bootloader_id="$(config_item GRUB_DISTRIBUTOR | cut -d' ' -f1)"
+grub_type=""
+efi_target=""
+efi_grub_file=""
+failed_update=false
+_grub_install=""
+bootnum=""
+debug=false
+interactive=false
+conf_file=/etc/install-grub.conf
+if test -f $conf_file ; then
+  . $conf_file
+fi
+[[ -e "/var/lib/pacman/db.lck" ]] && interactive=false
+
+if [[ -e "/boot/grub/i386-efi/core.efi" ]]; then
+    $debug && echo "[D] GRUB 2 EFI-x32 found"
+    grub_type="EFI"
+    efi_target="i386-efi"
+    efi_grub_file="grubia32.efi"
+elif [[ -e "/boot/grub/arm64-efi/core.efi" ]]; then
+    $debug && echo "[D] GRUB 2 EFI-ARM64 found"
+    grub_type="EFI"
+    efi_target="arm64-efi"
+    efi_grub_file="grubaa64.efi"
+elif [[ -e "/boot/grub/loongarch64-efi/core.efi" ]]; then
+    $debug && echo "[D] GRUB 2 EFI-LongArch64 found"
+    grub_type="EFI"
+    efi_target="loongarch64-efi"
+    efi_grub_file="grubloongarch64.efi"
+elif [[ -e "/boot/grub/x86_64-efi/core.efi" ]]; then
+    $debug && echo "[D] GRUB 2 EFI-x64 found"
+    grub_type="EFI"
+    efi_target="x86_64-efi"
+    efi_grub_file="grubx64.efi"
+elif [[ -e "/boot/grub/i386-pc/core.img" ]]; then
+    $debug && echo "[D] GRUB 2 MBR found"
+    grub_type="MBR"
+    disk_name="$(grub-probe -t disk /boot/grub || true)"
+fi
+
+if [[ $grub_type == "EFI" ]]; then
+    current_boot_entry="$(efibootmgr | awk 'match($0,/^BootCurrent: ([0-9a-fA-F]{4})$/,out) { current=out[1] } match($0,/^Boot([0-9a-fA-F]{4})\*? ([^:]+)\t/,out) { if (out[1]==current) print out[2] }')"
+    bootnum=$(efibootmgr | grep -e $bootloader_id | grep -oP '^Boot\K[0-9A-F]+')
+    for path in $(scan_paths); do
+        if [[ -e $path ]]; then
+            efi_directory="$path"
+            $debug && echo "[D] Checking EFI-Directory: $efi_directory"
+            if [[ ! -z "$efi_directory" ]]; then
+                efi_source_file="$(find $path -iwholename "*$bootloader_id/$efi_grub_file")"
+                $debug && [[ -e "$efi_source_file" ]] && echo "[D] Found EFI Bootloader: $efi_source_file"
+                # Another system's ESP can be mounted first.
+                [[ -e "$efi_source_file" ]] && break
+            fi
+        fi
+    done
+    if [[ -z "$efi_directory" ]]; then
+        echo "WARNING: EFI directory not found! Grub couldn't be installed." >&2
+        exit 1
+    fi
+fi
+
+if [[ "$grub_type" == "EFI" ]] && [[ -e "/boot/grub/$efi_target/core.efi" ]] \
+    && [[ -e "$efi_source_file" ]]; then
+    if [[ -z "$bootnum" ]]; then
+    _grub_install="grub-install --target=$efi_target --efi-directory=$efi_directory \
+--bootloader-id=$bootloader_id --recheck --force"
+    else
+        _grub_install="grub-install --no-nvram --target=$efi_target --efi-directory=$efi_directory \
+--bootloader-id=$bootloader_id --recheck --force"
+    fi
+elif [[ "$grub_type" == "MBR" ]] && scan_grub2 "$disk_name"; then
+    _grub_install="grub-install --target=i386-pc --boot-directory=/boot \
+--recheck --force $disk_name"
+fi
+
+if [[ -z "$_grub_install" ]]; then
+    echo "WARNING: Grub is not properly installed, system may not be bootable or other bootloader is used" >&2
+    exit 1
+else
+    $interactive && echo "Install command will be: $_grub_install"
+    $interactive && yes_no
+fi
+
+echo "Grub will be installed on: $grub_type"
+if ! $_grub_install ; then
+    echo "Failed: $_grub_install" >&2
+    echo "WARNING: Bootloader is not properly installed, system may not be bootable" >&2
+    failed_update=true
+    exit 1
+fi
+
+# Under Secure Boot with sbctl's keys the loader just written starts only once
+# signed, and a grub upgrade touches no path that runs sbctl's own hook.
+if [[ "$grub_type" == "EFI" ]] && command -v sbctl >/dev/null && ! sbctl sign-all -g; then
+    echo "WARNING: sbctl could not sign the new boot loader; run \"sbctl sign-all\" before restarting" >&2
+fi
+
+# pacman's hook updates the EFI fallback after its own installs.
+if [[ "$grub_type" == "EFI" && ${1-} != --no-menu ]]; then
+    if [[ -e /etc/grub-biglinux-hooks.disabled ]]; then
+        echo "WARNING: the EFI fallback boot loader was left as it was: /etc/grub-biglinux-hooks.disabled exists" >&2
+    elif ! /usr/share/libalpm/scripts/grub-efi-fallback; then
+        echo "WARNING: the EFI fallback boot loader could not be updated" >&2
+    fi
+fi
+
+if [[ "$grub_type" == "MBR" ]] && [[ -e /etc/grub.d/30_uefi-firmware ]]; then
+    $debug && echo "[D] removing '/etc/grub.d/30_uefi-firmware'"
+    $interactive && yes_no
+    rm /etc/grub.d/30_uefi-firmware
+fi
+
+# Update Grub Menu
+if [[ "$failed_update" == "false" ]] && $write_menu; then
+    $interactive && echo "Update Grub Menu"
+    $interactive && yes_no
+    update-grub
+fi
+
+# message the user about checking priorities
+if [[ "$grub_type" == "EFI" ]] && [[ "${current_boot_entry,,}" != "${bootloader_id,,}" ]] \
+    && [[ "$failed_update" == "false" ]]; then
+    printf "Warning: GRUB bootloader at '%s' was updated.\n" "$(dirname $efi_source_file)"
+    printf "Your booted entry '%s' is not the same as '%s'.\n" "${current_boot_entry}" "${bootloader_id}"
+    printf "This may be a rescue ISO, but if not check your EFI boot priority.\n"
+fi

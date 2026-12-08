@@ -1,0 +1,34 @@
+# Writes the boot menu once, after every other hook of the transaction has
+# installed the loader and adjusted the generators. Hooks of other packages
+# leave the menu to this one while this file exists, so its triggers cover
+# theirs: kernels, generators and their settings, and the packages that
+# change what the generators write. Machines that boot without GRUB have no
+# grub.cfg and are left alone.
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = usr/lib/modules/*/vmlinuz
+Target = boot/vmlinuz*
+Target = etc/grub.d/*
+Target = etc/default/grub
+Target = etc/default/grub.d/*
+
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = grub
+Target = grub-btrfs
+Target = big-grub-config
+Target = os-prober
+Target = os-prober-btrfs
+Target = grub-theme-biglinux
+Target = grub-theme-community
+
+[Action]
+Description = Updating the GRUB boot menu
+When = PostTransaction
+Exec = /bin/sh -c '[ -e /boot/grub/grub.cfg ] || exit 0; exec /usr/bin/update-grub'
