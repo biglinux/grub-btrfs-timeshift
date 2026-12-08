@@ -91,10 +91,10 @@ fi
 # The fallback is used only when the firmware loses its boot entries.
 arch-chroot "$root" sh -s </usr/share/libalpm/scripts/grub-efi-fallback ||
 	printf '%s\n' 'grub-btrfs-timeshift: the EFI fallback loader could not be updated or signed; the system starts from its own boot entry'
-# With big-secureboot, install-grub has just put the unsigned GRUB over the
-# shim in the fallback and may have put its own entry first: under Secure Boot
-# neither starts. refresh puts shim and its entry back from inside the restored
-# system.
+# With big-secureboot, a restored system with Manjaro's install-grub has just
+# put the unsigned GRUB over the shim in the fallback, and any install-grub may
+# have put its own entry first: under Secure Boot neither starts. refresh puts
+# shim and its entry back from inside the restored system.
 if [ -x "$root/usr/bin/big-secureboot" ] && ! arch-chroot "$root" big-secureboot refresh; then
 	printf '%s\n' 'grub-btrfs-timeshift: big-secureboot could not put its boot loaders back; with Secure Boot on, run "sudo big-secureboot refresh" before restarting'
 fi

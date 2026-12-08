@@ -1,8 +1,9 @@
 #!/bin/sh
 # Firmware without a boot entry for this system starts the fallback
-# \EFI\BOOT\BOOTX64.EFI. install-grub copies the new loader over it only when
-# the two already differed, so a fallback that was a copy of the loader keeps
-# the old GRUB, which stops at "grub rescue>" against the new modules.
+# \EFI\BOOT\BOOTX64.EFI, which can belong to another system on the same
+# partition. install-grub leaves it alone, so a fallback that was a copy of the
+# loader keeps the old GRUB, which stops at "grub rescue>" against the new
+# modules.
 #
 # grub-install records in the image where the modules are: a search for the
 # filesystem and the path in it, such as "search.fs_uuid <uuid> root" and

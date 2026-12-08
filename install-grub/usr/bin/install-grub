@@ -79,12 +79,12 @@ scan_grub2()
 
 # scan paths using lsblk with a fallback on mount
 scan_paths() {
-    local paths=$(lsblk -rno parttypename,mountpoint | \
-        awk -e '/EFI\\x20\(FAT-12\/16\/32\)|EFI\\x20System/ {print $2}' | tr -s '\n')
-    local path=$(mount | grep -e 'efi type vfat' | cut -d' ' -f3)
-    if ! [[ $paths[*] =~ $path ]]; then
-        paths+=$path
-    fi
+    local paths path
+    paths=$(lsblk -rno parttypename,mountpoint | \
+        awk -e '/EFI\\x20\(FAT-12\/16\/32\)|EFI\\x20System/ && $2 != "" {print $2}')
+    while read -r path; do
+        [[ $'\n'$paths$'\n' == *$'\n'"$path"$'\n'* ]] || paths+=$'\n'$path
+    done < <(mount | grep -e 'efi type vfat' | cut -d' ' -f3)
     echo $paths
 }
 
@@ -92,8 +92,6 @@ bootloader_id="$(config_item GRUB_DISTRIBUTOR | cut -d' ' -f1)"
 grub_type=""
 efi_target=""
 efi_grub_file=""
-efi_boot_file=""
-fallback_is_same=false
 failed_update=false
 _grub_install=""
 bootnum=""
@@ -110,25 +108,21 @@ if [[ -e "/boot/grub/i386-efi/core.efi" ]]; then
     grub_type="EFI"
     efi_target="i386-efi"
     efi_grub_file="grubia32.efi"
-    efi_boot_file="bootia32.efi"
 elif [[ -e "/boot/grub/arm64-efi/core.efi" ]]; then
     $debug && echo "[D] GRUB 2 EFI-ARM64 found"
     grub_type="EFI"
     efi_target="arm64-efi"
     efi_grub_file="grubaa64.efi"
-    efi_boot_file="bootaa64.efi"
 elif [[ -e "/boot/grub/loongarch64-efi/core.efi" ]]; then
     $debug && echo "[D] GRUB 2 EFI-LongArch64 found"
     grub_type="EFI"
     efi_target="loongarch64-efi"
     efi_grub_file="grubloongarch64.efi"
-    efi_boot_file="bootloongarch64.efi"
 elif [[ -e "/boot/grub/x86_64-efi/core.efi" ]]; then
     $debug && echo "[D] GRUB 2 EFI-x64 found"
     grub_type="EFI"
     efi_target="x86_64-efi"
     efi_grub_file="grubx64.efi"
-    efi_boot_file="bootx64.efi"
 elif [[ -e "/boot/grub/i386-pc/core.img" ]]; then
     $debug && echo "[D] GRUB 2 MBR found"
     grub_type="MBR"
@@ -145,14 +139,8 @@ if [[ $grub_type == "EFI" ]]; then
             if [[ ! -z "$efi_directory" ]]; then
                 efi_source_file="$(find $path -iwholename "*$bootloader_id/$efi_grub_file")"
                 $debug && [[ -e "$efi_source_file" ]] && echo "[D] Found EFI Bootloader: $efi_source_file"
-                efi_target_file="$(find $path -iname $efi_boot_file)"
-                $debug && [[ -e "$efi_target_file" ]] && echo "[D] Found EFI Fallback: $efi_target_file"
-                if [[ -e "$efi_source_file" ]] && [[ -e "$efi_target_file" ]]; then
-                    cmp -s "$efi_source_file" "$efi_target_file" && fallback_is_same=true
-                    $debug && [[ "$fallback_is_same" == "true" ]] && \
-                    echo "[D] EFI Fallback matches EFI Bootloader"
-                fi
-                break
+                # Another system's ESP can be mounted first.
+                [[ -e "$efi_source_file" ]] && break
             fi
         fi
     done
@@ -190,13 +178,6 @@ if ! $_grub_install ; then
     echo "WARNING: Bootloader is not properly installed, system may not be bootable" >&2
     failed_update=true
     exit 1
-fi
-
-if [[ "$grub_type" == "EFI" ]] && [[ -e "$efi_source_file" ]] && [[ -e "$efi_target_file" ]] \
-     && [[ "$fallback_is_same" == "false" ]] && [[ "$failed_update" == "false" ]]; then
-    echo "Update UEFI Fallback file: $efi_source_file"
-    $interactive && yes_no
-    cp "$efi_source_file" "$efi_target_file"
 fi
 
 # Under Secure Boot with sbctl's keys the loader just written starts only once
