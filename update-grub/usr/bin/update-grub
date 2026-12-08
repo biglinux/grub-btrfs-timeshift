@@ -18,6 +18,13 @@ export LANG
 menu=/boot/grub/grub.cfg
 candidate=$menu.update-grub
 
+# Runs share the candidate, so each waits for the one before it to finish.
+# command keeps a failed redirection from ending the shell before the message.
+if ! { command exec 9<"${menu%/*}" && flock 9; }; then
+	printf '%s\n' "update-grub: cannot lock ${menu%/*}" >&2
+	exit 1
+fi
+
 # grub-mkconfig writes "$candidate.new" first and leaves it behind when a
 # generator fails.
 refuse() {
@@ -27,7 +34,8 @@ refuse() {
 }
 
 # grub-mkconfig checks the syntax of what it wrote before it moves it into place.
-grub-mkconfig -o "$candidate" || refuse 'grub-mkconfig failed'
+# The generators do not get the lock: one left running would hold it.
+grub-mkconfig -o "$candidate" 9<&- || refuse 'grub-mkconfig failed'
 
 # A loader older than GRUB commit 3cf2e848 reads "cryptomount -u" only with
 # the dashes taken out of the UUID; the new menu has to start on it too until

@@ -57,7 +57,7 @@ package_install-grub() {
 
 package_update-grub() {
     pkgdesc="Writes the GRUB boot menu, once per pacman transaction"
-    depends=('grub' 'gawk' 'sed')
+    depends=('grub' 'gawk' 'sed' 'util-linux')
     # grub-update is the package's name in Manjaro's older releases.
     conflicts=('grub-update')
     replaces=('grub-update')
