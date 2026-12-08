@@ -32,6 +32,7 @@ fi
 [ -x /usr/bin/install-grub ] || exit 0
 # Started from a restore point, grub-install would write that point's path as
 # the prefix, and the computer would stop at "grub rescue>" once it is deleted.
+# install-grub refuses there too; leaving first keeps the state unrecorded.
 case $(findmnt -no FSROOT /) in
 */timeshift-btrfs/* | *pamac-next*) exit 0 ;;
 esac

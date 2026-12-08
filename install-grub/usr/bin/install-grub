@@ -5,6 +5,15 @@ if [[ $EUID -ne 0 ]]; then
     exit 2
 fi
 
+# Started from a restore point, grub-install would write that point's path as
+# the prefix, and the computer would stop at "grub rescue>" once it is deleted.
+case $(findmnt -no FSROOT /) in
+*/timeshift-btrfs/* | *pamac-next*)
+    echo "install-grub: / is a restore point; install GRUB from the system it was restored to" >&2
+    exit 1
+    ;;
+esac
+
 # --no-menu leaves the menu to zz-update-grub.hook, which writes it once when
 # the transaction ends; without that hook installed, the menu is written here.
 write_menu=true
