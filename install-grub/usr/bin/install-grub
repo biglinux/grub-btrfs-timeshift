@@ -195,6 +195,15 @@ if [[ "$grub_type" == "EFI" ]] && command -v sbctl >/dev/null && ! sbctl sign-al
     echo "WARNING: sbctl could not sign the new boot loader; run \"sbctl sign-all\" before restarting" >&2
 fi
 
+# pacman's hook updates the EFI fallback after its own installs.
+if [[ "$grub_type" == "EFI" && ${1-} != --no-menu ]]; then
+    if [[ -e /etc/grub-biglinux-hooks.disabled ]]; then
+        echo "WARNING: the EFI fallback boot loader was left as it was: /etc/grub-biglinux-hooks.disabled exists" >&2
+    elif ! /usr/share/libalpm/scripts/grub-efi-fallback; then
+        echo "WARNING: the EFI fallback boot loader could not be updated" >&2
+    fi
+fi
+
 if [[ "$grub_type" == "MBR" ]] && [[ -e /etc/grub.d/30_uefi-firmware ]]; then
     $debug && echo "[D] removing '/etc/grub.d/30_uefi-firmware'"
     $interactive && yes_no

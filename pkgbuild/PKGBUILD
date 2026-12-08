@@ -36,8 +36,10 @@ package_big-grub-config() {
     # from its builds of 26.11.30 on. jq reads the tags of each restore point
     # for the boot menu. xorg-xhost lets the root Timeshift window into the
     # Xwayland of a Wayland session. 2026.12.08 is the first build of the two
-    # with install-grub --no-menu and zz-update-grub.hook.
-    depends=('big-recovery>=26.11.30' 'grub' 'install-grub>=2:2026.12.08' 'update-grub>=2:2026.12.08' 'arch-install-scripts' 'grub-btrfs' 'gettext' 'inotify-tools' 'jq' 'xorg-xhost' 'python-gobject' 'python-psutil' 'libadwaita')
+    # with install-grub --no-menu and zz-update-grub.hook, and its 0651 build
+    # the first install-grub that ships grub-efi-fallback, which the restore
+    # hook runs.
+    depends=('big-recovery>=26.11.30' 'grub' 'install-grub>=2:2026.12.08-0651' 'update-grub>=2:2026.12.08' 'arch-install-scripts' 'grub-btrfs' 'gettext' 'inotify-tools' 'jq' 'xorg-xhost' 'python-gobject' 'python-psutil' 'libadwaita')
     optdepends=('timeshift: copies of the system to another disk with rsync')
     # grub-btrfs-timeshift is the earlier name; pacman offers this package in its place.
     provides=('grub-btrfs-timeshift')
@@ -50,7 +52,7 @@ package_big-grub-config() {
 package_install-grub() {
     pkgdesc="Installs GRUB again where the machine already boots it from, MBR or EFI"
     # update-grub writes the menu after a manual install.
-    depends=('coreutils' 'efibootmgr' 'gawk' 'grep' 'grub' 'update-grub')
+    depends=('coreutils' 'diffutils' 'efibootmgr' 'gawk' 'grep' 'grub' 'update-grub' 'util-linux')
     backup=('etc/install-grub.conf')
     copy_tree install-grub
 }

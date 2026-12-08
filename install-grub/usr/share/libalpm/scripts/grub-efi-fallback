@@ -1,9 +1,9 @@
 #!/bin/sh
 # Firmware without a boot entry for this system starts the fallback
 # \EFI\BOOT\BOOTX64.EFI, which can belong to another system on the same
-# partition. install-grub leaves it alone, so a fallback that was a copy of the
-# loader keeps the old GRUB, which stops at "grub rescue>" against the new
-# modules.
+# partition. A fallback that is a copy of an older loader stops at
+# "grub rescue>" against the new modules, so install-grub runs this after it
+# installs by hand, and pacman after a grub upgrade.
 #
 # grub-install records in the image where the modules are: a search for the
 # filesystem and the path in it, such as "search.fs_uuid <uuid> root" and
@@ -32,7 +32,7 @@ id=$(
 
 # vfat looks names up regardless of case, as the firmware does.
 findmnt -ln -t vfat -o TARGET | while IFS= read -r esp; do
-	for arch in x64 ia32; do
+	for arch in x64 ia32 aa64 loongarch64; do
 		loader=$esp/EFI/$id/grub$arch.efi
 		fallback=$esp/EFI/BOOT/BOOT$arch.EFI
 		[ -f "$loader" ] && [ -f "$fallback" ] || continue
