@@ -1,4 +1,5 @@
 #!/bin/sh
+[ -e /etc/grub-biglinux-hooks.disabled ] && exit 0
 # Inside a build chroot there is no init to tell; the unit's condition decides
 # at the next boot.
 [ -d /run/systemd/system ] || exit 0
