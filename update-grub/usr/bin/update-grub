@@ -1,0 +1,52 @@
+#!/bin/sh
+# Writes /boot/grub/grub.cfg. The menu is generated beside it and takes its
+# place by rename only once it has something to boot, so a failure leaves the
+# menu that starts today; grub-mkconfig alone rewrites the file in place.
+#
+# Arguments are grub-mkconfig's own (-o elsewhere, --help, --version).
+[ $# -eq 0 ] || exec grub-mkconfig "$@"
+
+# grub-mkconfig bakes the translations into grub.cfg, so it needs the language
+# of the machine, not the one of whoever runs pacman. LANGUAGE, LC_ALL and
+# LC_MESSAGES all outrank LANG, and sudo, makepkg and pacman front ends set
+# them.
+language=$(awk -F= '$1 == "LANG" { gsub(/"/, "", $2); print $2; exit }' /etc/locale.conf 2>/dev/null)
+LANG=${language:-${LANG:-C}}
+unset LANGUAGE LC_ALL LC_MESSAGES
+export LANG
+
+menu=/boot/grub/grub.cfg
+candidate=$menu.update-grub
+
+# grub-mkconfig writes "$candidate.new" first and leaves it behind when a
+# generator fails.
+refuse() {
+	printf 'update-grub: %s, keeping the current menu\n' "$1" >&2
+	rm -f "$candidate" "$candidate.new"
+	exit 1
+}
+
+# grub-mkconfig checks the syntax of what it wrote before it moves it into place.
+grub-mkconfig -o "$candidate" || refuse 'grub-mkconfig failed'
+
+# A loader older than GRUB commit 3cf2e848 reads "cryptomount -u" only with
+# the dashes taken out of the UUID; the new menu has to start on it too until
+# the loader is installed again.
+sed -i -e '/cryptomount -u/ {s/-//g;s/ u/ -u/g}' "$candidate" || refuse 'the menu could not be edited'
+
+grep -qE '^[[:space:]]*(linux|linuxefi|linux16)[[:space:]]' "$candidate" ||
+	refuse 'the generated menu has no Linux entry to boot'
+
+# gettext hands back a catalog header for an empty string. The menu still
+# boots, so it replaces one that may name a kernel no longer installed, and
+# the failure is reported all the same.
+status=0
+if grep -qF 'Project-Id-Version' "$candidate"; then
+	printf '%s\n' 'update-grub: the generated menu carries a translation catalog header in an entry name' >&2
+	status=1
+fi
+
+# grub-mkconfig writes the candidate 0600, since grub.cfg can hold password
+# hashes, and the rename keeps that mode.
+mv -f "$candidate" "$menu" || refuse 'the new menu could not be put in place'
+exit "$status"

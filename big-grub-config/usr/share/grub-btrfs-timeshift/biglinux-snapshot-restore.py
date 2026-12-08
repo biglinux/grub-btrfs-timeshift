@@ -110,30 +110,6 @@ class BtrfsManager:
         return 'path @\n' in subvolumes or 'path @' in subvolumes.split('\n')[-1]
 
 
-class GrubManager:
-    """Handles GRUB configuration regeneration"""
-    
-    @staticmethod
-    def regenerate_config():
-        """Regenerate GRUB configuration"""
-        try:
-            result = subprocess.run(['grub-mkconfig', '-o', '/boot/grub/grub.cfg'], 
-                                 capture_output=True, text=True, check=True)
-            return True, result.stdout
-        except subprocess.CalledProcessError as e:
-            return False, e.stderr
-    
-    @staticmethod
-    def verify_config():
-        """Verify GRUB configuration has subvolume entries"""
-        try:
-            with open('/boot/grub/grub.cfg', 'r') as f:
-                content = f.read()
-            return 'rootflags=subvol=' in content
-        except Exception:
-            return False
-
-
 class SnapshotRestorer:
     """Restores a snapshot through big-btrfs-snapshot"""
 

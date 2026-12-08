@@ -23,11 +23,10 @@ post_install() {
 		printf '%s\n' 'GRUB_BTRFS_IGNORE_SPECIFIC_PATH=("@" "Manjaro" "@.restoring" "pamac-next-safe/@")' >>"$config"
 	fi
 
-	# The boot menu itself, the grub-btrfsd unit and update-grub are handled by
-	# /usr/share/libalpm/scripts/grub-btrfs-timeshift, which the hook runs after
-	# this and again whenever grub or grub-btrfs are upgraded. The menu entries
-	# used to be patched here by line number, which silently stopped matching
-	# every time one of those files changed.
+	# The generators and the grub-btrfsd unit are handled by
+	# /usr/share/libalpm/scripts/grub-btrfs-timeshift, which its hook runs after
+	# this and again whenever grub or grub-btrfs are upgraded, and
+	# zz-update-grub.hook writes the menu from them.
 
 	return 0
 }

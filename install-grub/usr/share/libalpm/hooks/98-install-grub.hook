@@ -1,0 +1,9 @@
+[Trigger]
+Type = Package
+Operation = Upgrade
+Target = grub
+
+[Action]
+Description = Installing Grub to MBR/EFI
+When = PostTransaction
+Exec = /usr/bin/install-grub --no-menu

@@ -1,6 +1,7 @@
-# Runs after 98-install-grub, which writes a loader without the boot menu
-# modules, and before 99-grub-efi-fallback, which copies the loader to the EFI
-# fallback. Installing or upgrading this package writes the first one.
+# Runs after 98-install-grub and before 99-grub-efi-fallback, which copies the
+# loader to the EFI fallback. It writes the loader only when the last install
+# did not build in the current boot menu modules, as a first install of this
+# package or a changed module list.
 [Trigger]
 Type = Package
 Operation = Upgrade

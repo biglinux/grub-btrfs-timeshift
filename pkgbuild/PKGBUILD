@@ -1,51 +1,65 @@
 # Maintainer: Bruno Goncalves <bigbruno@gmail.com>
 
-pkgname=big-grub-config
+pkgbase=big-grub-config
+pkgname=(big-grub-config install-grub update-grub)
+# install-grub and update-grub take the place of Manjaro's packages of the same
+# name from biglinux-priority, which pacman reads before core; Manjaro's carry
+# epoch 2, which a split package shares with the others, big-grub-config too.
+epoch=2
 pkgver=$(date +%Y.%m.%d)
 pkgrel=$(date +%H%M)
 arch=('any')
 license=('GPL')
 url="https://github.com/biglinux/grub-btrfs-timeshift"
-pkgdesc="BigLinux GRUB setup: restore points in the boot menu, the restore window, and GRUB reinstalled after a restore"
-# grub provides grub-mkconfig and grub-script-check; gettext provides the menu
-# text. The generators run under set -e, so a missing gettext does not just
-# lose a translation, it aborts the whole grub.cfg. install-grub and
-# arch-chroot reinstall the boot loader inside a restored snapshot.
-# big-recovery brings big-btrfs-snapshot, which the restore window runs, from
-# its builds of 26.11.30 on. jq reads the tags of each restore point for the
-# boot menu. xorg-xhost lets the root Timeshift window into the Xwayland of a
-# Wayland session.
-depends=('big-recovery>=26.11.30' 'grub' 'install-grub' 'arch-install-scripts' 'grub-btrfs' 'gettext' 'inotify-tools' 'jq' 'xorg-xhost' 'python-gobject' 'python-psutil' 'libadwaita')
-optdepends=('timeshift: copies of the system to another disk with rsync')
-# grub-btrfs-timeshift is the earlier name; pacman offers this package in its place.
-provides=('grub-btrfs-timeshift')
-conflicts=('grub-btrfs-timeshift')
-replaces=('grub-btrfs-timeshift')
-source=("${pkgname}::git+https://github.com/biglinux/grub-btrfs-timeshift.git")
+source=("${pkgbase}::git+https://github.com/biglinux/grub-btrfs-timeshift.git")
 md5sums=(SKIP)
-if [ -e "${pkgname}.install" ];then
-    install=${pkgname}.install
-fi
 
-package() {
-    # Verify default folder
-    if [ -d "${srcdir}/${pkgname}/${pkgname}" ]; then
-        InternalDir="${srcdir}/${pkgname}/${pkgname}"
-    else
-        InternalDir="${srcdir}/${pkgname}"
-    fi
+# Copies one top-level folder of the checkout into the package.
+copy_tree() {
+    local tree="${srcdir}/${pkgbase}/$1" dir
+    for dir in usr etc opt; do
+        if [ -d "${tree}/${dir}" ]; then
+            cp -r "${tree}/${dir}" "${pkgdir}/"
+        fi
+    done
+}
 
+package_big-grub-config() {
+    pkgdesc="BigLinux GRUB setup: restore points in the boot menu, the restore window, and GRUB reinstalled after a restore"
+    # grub provides grub-mkconfig and grub-script-check; gettext provides the menu
+    # text. The generators run under set -e, so a missing gettext does not just
+    # lose a translation, it aborts the whole grub.cfg. install-grub and
+    # arch-chroot reinstall the boot loader inside a restored snapshot, and
+    # update-grub writes the menu in the machine's language: Manjaro's builds of
+    # those two leave the menu to each hook and in pacman's language.
+    # big-recovery brings big-btrfs-snapshot, which the restore window runs,
+    # from its builds of 26.11.30 on. jq reads the tags of each restore point
+    # for the boot menu. xorg-xhost lets the root Timeshift window into the
+    # Xwayland of a Wayland session. 2026.12.08 is the first build of the two
+    # with install-grub --no-menu and zz-update-grub.hook.
+    depends=('big-recovery>=26.11.30' 'grub' 'install-grub>=2:2026.12.08' 'update-grub>=2:2026.12.08' 'arch-install-scripts' 'grub-btrfs' 'gettext' 'inotify-tools' 'jq' 'xorg-xhost' 'python-gobject' 'python-psutil' 'libadwaita')
+    optdepends=('timeshift: copies of the system to another disk with rsync')
+    # grub-btrfs-timeshift is the earlier name; pacman offers this package in its place.
+    provides=('grub-btrfs-timeshift')
+    conflicts=('grub-btrfs-timeshift')
+    replaces=('grub-btrfs-timeshift')
+    install=big-grub-config.install
+    copy_tree big-grub-config
+}
 
-    # Copy files
-    if [ -d "${InternalDir}/usr" ]; then
-        cp -r "${InternalDir}/usr" "${pkgdir}/"
-    fi
+package_install-grub() {
+    pkgdesc="Installs GRUB again where the machine already boots it from, MBR or EFI"
+    # update-grub writes the menu after a manual install.
+    depends=('coreutils' 'efibootmgr' 'gawk' 'grep' 'grub' 'update-grub')
+    backup=('etc/install-grub.conf')
+    copy_tree install-grub
+}
 
-    if [ -d "${InternalDir}/etc" ]; then
-        cp -r "${InternalDir}/etc" "${pkgdir}/"
-    fi
-
-    if [ -d "${InternalDir}/opt" ]; then
-        cp -r "${InternalDir}/opt" "${pkgdir}/"
-    fi
+package_update-grub() {
+    pkgdesc="Writes the GRUB boot menu, once per pacman transaction"
+    depends=('grub' 'gawk' 'sed')
+    # grub-update is the package's name in Manjaro's older releases.
+    conflicts=('grub-update')
+    replaces=('grub-update')
+    copy_tree update-grub
 }

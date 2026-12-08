@@ -1,3 +1,5 @@
+# Runs before zz-update-grub.hook, which writes the menu from the generators
+# adjusted here; its triggers include these packages.
 [Trigger]
 Type = Package
 Operation = Install
@@ -7,6 +9,6 @@ Target = grub
 Target = big-grub-config
 
 [Action]
-Description = Fix to timeshift and refresh grub configuration after new snapshot
+Description = Adapting the boot menu generators to restore points
 When = PostTransaction
-Exec = /usr/share/libalpm/scripts/grub-btrfs-timeshift
+Exec = /usr/share/libalpm/scripts/grub-btrfs-timeshift --hook
