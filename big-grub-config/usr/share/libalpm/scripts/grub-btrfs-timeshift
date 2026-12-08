@@ -10,9 +10,14 @@
 # grub-btrfsd has to watch Timeshift's snapshot directory rather than snapper's.
 # That setting used to be patched into the unit under /usr, which belongs to
 # another package: every upgrade of it undid the change and left pacman
-# reporting a modified file. A drop-in is ours and survives.
+# reporting a modified file. A drop-in is ours and survives. big-btrfs-snapshot
+# and Pamac refresh the menu themselves, so the daemon is only for Timeshift's
+# own restore points and does not start without it.
 mkdir -p /etc/systemd/system/grub-btrfsd.service.d
 cat >/etc/systemd/system/grub-btrfsd.service.d/timeshift.conf <<'EOF'
+[Unit]
+ConditionPathExists=/usr/bin/timeshift
+
 [Service]
 ExecStart=
 ExecStart=/usr/bin/grub-btrfsd --syslog --timeshift-auto
