@@ -1,0 +1,28 @@
+diff -ruN a/os-probes/common/50mounted-tests b/os-probes/common/50mounted-tests
+--- a/os-probes/common/50mounted-tests
++++ b/os-probes/common/50mounted-tests
+@@ -85,7 +85,8 @@
+ 		exit 1
+ 	fi
+ 	# besides regular subvols, get ro and snapshot so thet can be excluded
+-        subvols=$(btrfs subvolume list "$tmpmnt" | cut -d ' ' -f 9)
++        # Timeshift keeps its snapshots under timeshift-btrfs: never other systems.
++        subvols=$(btrfs subvolume list "$tmpmnt" | awk '$9 !~ /^timeshift-btrfs\// { print $9 }')
+         rosubvols=$(btrfs subvolume list -r "$tmpmnt" | cut -d ' ' -f 9)
+         sssubvols=$(btrfs subvolume list -s "$tmpmnt" | cut -d ' ' -f 14)
+         if ! umount "$tmpmnt"; then
+@@ -131,10 +132,12 @@
+ 		found=
+                 for subvol in $subvols; do
+ 			debug "begin btrfs processing for $UUID subvol=$subvol"
+-			if echo "$rosubvols" | grep -q -x "$subvol"; then
++			if echo "$rosubvols" | grep -qxF -- "$subvol"; then
+ 				continue
+ 			fi
+-			if echo "$sssubvols" | grep -q -x "$subvol"; then
++			# A system restored from a snapshot boots from a writable snapshot
++			# named @; other snapshots are copies of a system, not one.
++			if [ "$subvol" != @ ] && echo "$sssubvols" | grep -qxF -- "$subvol"; then
+ 				continue
+ 			fi
+ 			mounted=
