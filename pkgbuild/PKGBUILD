@@ -1,18 +1,39 @@
 # Maintainer: Bruno Goncalves <bigbruno@gmail.com>
 
 pkgbase=big-grub-config
-pkgname=(big-grub-config install-grub update-grub)
-# install-grub and update-grub take the place of Manjaro's packages of the same
-# name from biglinux-priority, which pacman reads before core; Manjaro's carry
-# epoch 2, which a split package shares with the others, big-grub-config too.
+pkgname=(big-grub-config install-grub update-grub os-prober)
+# install-grub, update-grub and os-prober take the place of Manjaro's packages
+# of the same name from biglinux-priority, which pacman reads before core;
+# Manjaro's carry epoch 2, which a split package shares with the others,
+# big-grub-config too.
 epoch=2
 pkgver=$(date +%Y.%m.%d)
 pkgrel=$(date +%H%M)
-arch=('any')
+# os-prober carries a compiled helper; the others are arch=('any').
+arch=('x86_64')
 license=('GPL')
 url="https://github.com/biglinux/big-grub-config"
-source=("${pkgbase}::git+https://github.com/biglinux/big-grub-config.git")
-md5sums=(SKIP)
+_osprober=1.85
+source=("${pkgbase}::git+https://github.com/biglinux/big-grub-config.git"
+        "https://deb.debian.org/debian/pool/main/o/os-prober/os-prober_${_osprober}.tar.xz")
+sha512sums=('SKIP'
+            'f54cea1c9683aa2ca9239076f892044c7895185ce74367bbb32851ff9d2df027180da0c48408bc7c6f26747c55207a8828d958f7a53226f1e276002aed8de2bb')
+
+prepare() {
+    cd "os-prober-${_osprober}"
+    # Manjaro's btrfs subvolume support, then the root a snapshot restore
+    # leaves, which that support skips as a snapshot.
+    patch -Np1 -i "${srcdir}/${pkgbase}/os-prober/btrfs-subvolumes.patch"
+    patch -Np1 -i "${srcdir}/${pkgbase}/os-prober/btrfs-restored-root.patch"
+    # Its Makefile builds for Debian's layout; make's built-in rule builds
+    # newns with makepkg's flags.
+    rm -f Makefile
+}
+
+build() {
+    cd "os-prober-${_osprober}"
+    make newns
+}
 
 # Copies one top-level folder of the checkout into the package.
 copy_tree() {
@@ -45,6 +66,7 @@ package_big-grub-config() {
     provides=('grub-btrfs-timeshift')
     conflicts=('grub-btrfs-timeshift')
     replaces=('grub-btrfs-timeshift')
+    arch=('any')
     install=big-grub-config.install
     copy_tree big-grub-config
 }
@@ -53,6 +75,7 @@ package_install-grub() {
     pkgdesc="Installs GRUB again where the machine already boots it from, MBR or EFI"
     # update-grub writes the menu after a manual install.
     depends=('coreutils' 'diffutils' 'efibootmgr' 'gawk' 'grep' 'grub' 'update-grub' 'util-linux')
+    arch=('any')
     backup=('etc/install-grub.conf')
     copy_tree install-grub
 }
@@ -63,5 +86,28 @@ package_update-grub() {
     # grub-update is the package's name in Manjaro's older releases.
     conflicts=('grub-update')
     replaces=('grub-update')
+    arch=('any')
     copy_tree update-grub
+}
+
+package_os-prober() {
+    pkgdesc="Detects other systems for the GRUB menu, BigLinux installations restored from a snapshot too"
+    url="https://joeyh.name/code/os-prober/"
+    license=('GPL-3.0-or-later')
+    depends=('sh')
+    cd "${srcdir}/os-prober-${_osprober}"
+    install -Dm755 os-prober linux-boot-prober -t "${pkgdir}/usr/bin"
+    install -Dm755 newns -t "${pkgdir}/usr/lib/os-prober"
+    install -Dm755 common.sh -t "${pkgdir}/usr/share/os-prober"
+    local dir
+    for dir in os-probes os-probes/mounted os-probes/init linux-boot-probes linux-boot-probes/mounted; do
+        install -dm755 "${pkgdir}/usr/lib/${dir}"
+        install -m755 -t "${pkgdir}/usr/lib/${dir}" "${dir}"/common/*
+        if [ -d "${dir}/x86" ]; then
+            cp -r "${dir}"/x86/* "${pkgdir}/usr/lib/${dir}"
+        fi
+    done
+    install -Dm755 os-probes/mounted/powerpc/20macosx "${pkgdir}/usr/lib/os-probes/mounted/20macosx"
+    install -dm755 "${pkgdir}/var/lib/os-prober"
+    copy_tree os-prober
 }
