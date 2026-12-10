@@ -94,7 +94,7 @@ package_os-prober() {
     pkgdesc="Detects other systems for the GRUB menu, BigLinux installations restored from a snapshot too"
     url="https://joeyh.name/code/os-prober/"
     license=('GPL-3.0-or-later')
-    depends=('sh')
+    depends=('btrfs-progs' 'sh')
     cd "${srcdir}/os-prober-${_osprober}"
     install -Dm755 os-prober linux-boot-prober -t "${pkgdir}/usr/bin"
     install -Dm755 newns -t "${pkgdir}/usr/lib/os-prober"

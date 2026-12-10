@@ -16,13 +16,13 @@ diff -ruN a/os-probes/common/50mounted-tests b/os-probes/common/50mounted-tests
                  for subvol in $subvols; do
  			debug "begin btrfs processing for $UUID subvol=$subvol"
 -			if echo "$rosubvols" | grep -q -x "$subvol"; then
-+			if echo "$rosubvols" | grep -qxF "$subvol"; then
++			if echo "$rosubvols" | grep -qxF -- "$subvol"; then
  				continue
  			fi
 -			if echo "$sssubvols" | grep -q -x "$subvol"; then
 +			# A system restored from a snapshot boots from a writable snapshot
 +			# named @; other snapshots are copies of a system, not one.
-+			if [ "$subvol" != @ ] && echo "$sssubvols" | grep -qxF "$subvol"; then
++			if [ "$subvol" != @ ] && echo "$sssubvols" | grep -qxF -- "$subvol"; then
  				continue
  			fi
  			mounted=
