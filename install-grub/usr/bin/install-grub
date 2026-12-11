@@ -103,6 +103,8 @@ efi_target=""
 efi_grub_file=""
 failed_update=false
 _grub_install=""
+# The disks BIOS GRUB is written to; none for EFI.
+install_targets=()
 bootnum=""
 debug=false
 interactive=false
@@ -135,7 +137,21 @@ elif [[ -e "/boot/grub/x86_64-efi/core.efi" ]]; then
 elif [[ -e "/boot/grub/i386-pc/core.img" ]]; then
     $debug && echo "[D] GRUB 2 MBR found"
     grub_type="MBR"
-    disk_name="$(grub-probe -t disk /boot/grub || true)"
+    # grub-probe names the device /boot/grub is on, a line for each disk when
+    # it spans several. Under LUKS or LVM that is the mapped device and the
+    # boot sector is on the disk below it; any other stack, such as firmware
+    # RAID, is the boot device itself.
+    disk_names=()
+    while read -r probed; do
+        [[ -n $probed ]] || continue
+        mapfile -t below < <(lsblk -sprno NAME,TYPE "$probed" 2>/dev/null |
+            awk '$2 == "disk" { print $1; next } $2 !~ /^(crypt|lvm|part)$/ { exit }')
+        if ((${#below[@]})); then
+            disk_names+=("${below[@]}")
+        else
+            disk_names+=("$probed")
+        fi
+    done < <(grub-probe -t disk /boot/grub 2>/dev/null)
 fi
 
 if [[ $grub_type == "EFI" ]]; then
@@ -168,9 +184,14 @@ if [[ "$grub_type" == "EFI" ]] && [[ -e "/boot/grub/$efi_target/core.efi" ]] \
         _grub_install="grub-install --no-nvram --target=$efi_target --efi-directory=$efi_directory \
 --bootloader-id=$bootloader_id --recheck --force"
     fi
-elif [[ "$grub_type" == "MBR" ]] && scan_grub2 "$disk_name"; then
-    _grub_install="grub-install --target=i386-pc --boot-directory=/boot \
---recheck --force $disk_name"
+elif [[ "$grub_type" == "MBR" ]]; then
+    # Each disk whose boot sector holds GRUB takes the new one.
+    for disk_name in "${disk_names[@]}"; do
+        scan_grub2 "$disk_name" && [[ " ${install_targets[*]} " != *" $disk_name "* ]] &&
+            install_targets+=("$disk_name")
+    done
+    ((${#install_targets[@]})) && _grub_install="grub-install --target=i386-pc --boot-directory=/boot \
+--recheck --force"
 fi
 
 if [[ -z "$_grub_install" ]]; then
@@ -182,12 +203,15 @@ else
 fi
 
 echo "Grub will be installed on: $grub_type"
-if ! $_grub_install ; then
-    echo "Failed: $_grub_install" >&2
-    echo "WARNING: Bootloader is not properly installed, system may not be bootable" >&2
-    failed_update=true
-    exit 1
-fi
+for target in "${install_targets[@]:-}"; do
+    # shellcheck disable=SC2086 # the command and its options are split on purpose
+    if ! $_grub_install $target; then
+        echo "Failed: $_grub_install $target" >&2
+        echo "WARNING: Bootloader is not properly installed, system may not be bootable" >&2
+        failed_update=true
+        exit 1
+    fi
+done
 
 # Under Secure Boot with sbctl's keys the loader just written starts only once
 # signed, and a grub upgrade touches no path that runs sbctl's own hook.
