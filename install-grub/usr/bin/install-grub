@@ -200,11 +200,12 @@ if [[ -z "$_grub_install" ]]; then
     echo "WARNING: Grub is not properly installed, system may not be bootable or other bootloader is used" >&2
     exit 1
 else
-    $interactive && echo "Install command will be: $_grub_install"
+    $interactive && echo "Install command will be: $_grub_install ${install_targets[*]}"
     $interactive && yes_no
 fi
 
 echo "Grub will be installed on: $grub_type"
+# EFI names no disk: one pass with an empty target.
 for target in "${install_targets[@]:-}"; do
     # shellcheck disable=SC2086 # the command and its options are split on purpose
     if ! $_grub_install $target; then

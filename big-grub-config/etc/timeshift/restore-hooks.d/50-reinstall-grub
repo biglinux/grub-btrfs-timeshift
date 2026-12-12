@@ -85,7 +85,8 @@ if ! arch-chroot "$root" env PATH="$modules_path/usr/local/sbin:/usr/local/bin:/
 	[ -e "$root/boot/grub/i386-pc/core.img" ] || fail 'install-grub failed'
 	installed=
 	# Down through LUKS, LVM and partitions only: a firmware RAID array is
-	# written through, never its members.
+	# written through, never its members. kept: the restored system's own
+	# install-grub can predate this walk; keep it in step with install-grub's.
 	for target in $(lsblk -snrpo NAME,TYPE "$(findmnt -nvo SOURCE -T "$top")" |
 		awk '$2 == "disk" { print $1; next } $2 !~ /^(crypt|lvm|part)$/ { exit }'); do
 		dd if="$target" bs=512 count=1 2>/dev/null | grep -aq GRUB || continue
