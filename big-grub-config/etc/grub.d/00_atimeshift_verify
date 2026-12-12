@@ -11,7 +11,7 @@
 prefix="/usr"
 exec_prefix="/usr"
 datarootdir="/usr/share"
-grub_lang=`echo $LANG | cut -d . -f 1`
+grub_lang=`echo "$LANG" | cut -d . -f 1`
 
 export TEXTDOMAIN=grub
 export TEXTDOMAINDIR="${datarootdir}/locale"
