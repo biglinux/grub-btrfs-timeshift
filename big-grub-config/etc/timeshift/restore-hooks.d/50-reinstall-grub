@@ -84,16 +84,26 @@ if ! arch-chroot "$root" env PATH="$modules_path/usr/local/sbin:/usr/local/bin:/
 	ls "$root"/boot/grub/*-efi/core.efi >/dev/null 2>&1 && fail 'install-grub failed'
 	[ -e "$root/boot/grub/i386-pc/core.img" ] || fail 'install-grub failed'
 	installed=
-	# Down through LUKS, LVM and partitions only: a firmware RAID array is
-	# written through, never its members. kept: the restored system's own
-	# install-grub can predate this walk; keep it in step with install-grub's.
-	for target in $(lsblk -snrpo NAME,TYPE "$(findmnt -nvo SOURCE -T "$top")" |
-		awk '$2 == "disk" { print $1; next } $2 !~ /^(crypt|lvm|part)$/ { exit }'); do
+	# From each device the kernel holds this btrfs on, never a clone sharing
+	# its UUID, down through LUKS, LVM and partitions only: a firmware RAID
+	# array is written through, never its members. kept: the restored system's
+	# own install-grub can predate this walk; keep it in step with install-grub's.
+	uuid=$(findmnt -nvo UUID -T "$top")
+	for target in $(for member in /sys/fs/btrfs/"$uuid"/devices/*; do
+		lsblk -snrpo NAME,TYPE "/dev/${member##*/}" |
+			awk '$2 == "disk" { print $1; next } $2 !~ /^(crypt|lvm|part)$/ { exit }'
+	done | sort -u); do
 		dd if="$target" bs=512 count=1 2>/dev/null | grep -aq GRUB || continue
-		arch-chroot "$root" env PATH="$modules_path/usr/local/sbin:/usr/local/bin:/usr/bin" \
-			grub-install --target=i386-pc --boot-directory=/boot --recheck --force "$target" ||
+		if arch-chroot "$root" env PATH="$modules_path/usr/local/sbin:/usr/local/bin:/usr/bin" \
+			grub-install --target=i386-pc --boot-directory=/boot --recheck --force "$target"; then
+			installed=yes
+		elif [ -n "$installed" ]; then
+			# Another disk already starts the restored system; undoing the
+			# restore now would leave that one unmatched.
+			printf 'grub-btrfs-timeshift: GRUB was not reinstalled on %s; start from the other disk\n' "$target"
+		else
 			fail 'grub-install failed'
-		installed=yes
+		fi
 	done
 	[ -n "$installed" ] || fail 'install-grub failed'
 fi
