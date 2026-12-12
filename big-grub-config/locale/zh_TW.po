@@ -9,166 +9,145 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: no\n"
+"Language: zh_TW\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: attranslate\n"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 487
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "Back to the main menu"
-msgstr "Tilbake til hovedmenyen"
+msgstr "返回主選單"
 
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "Restore points (snapshots)"
-msgstr "Gjenopprettingspunkter (øyeblikksbilder)"
+msgstr "還原點（快照）"
 
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "UEFI firmware settings"
-msgstr "Innstillinger for UEFI-fastvare"
+msgstr "UEFI 韌體設定"
 
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "Adding boot menu entry for the UEFI firmware settings ..."
-msgstr "Legger til menyoppføring for innstillinger for UEFI-fastvare ..."
+msgstr "正在新增 UEFI 韌體設定的開機選單項目 ..."
 
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "On demand"
-msgstr "Ved behov"
+msgstr "手動建立"
 
-#
 msgid "Before the update"
-msgstr "Før oppdateringen"
+msgstr "更新前"
 
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "At boot"
-msgstr "Ved oppstart"
+msgstr "開機時"
 
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "Hourly"
-msgstr "Hver time"
+msgstr "每小時"
 
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "Daily"
-msgstr "Daglig"
+msgstr "每天"
 
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "Weekly"
-msgstr "Ukentlig"
+msgstr "每週"
 
 # Boot menu, from locale/boot-menu-strings.sh
 msgid "Monthly"
-msgstr "Månedlig"
+msgstr "每月"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 151
 msgid "Restoring the snapshot and reinstalling the boot loader..."
-msgstr "Gjenoppretter øyeblikksbildet og installerer oppstartslasteren på nytt..."
+msgstr "正在還原快照並重新安裝開機載入程式..."
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 190
-msgid "Snapshot not detected: This application only runs when booted from a Timeshift snapshot."
-msgstr "Øyeblikksbilde ikke oppdaget: Denne applikasjonen kjører kun når den er startet fra et Timeshift-øyeblikksbilde."
+msgid ""
+"Snapshot not detected: This application only runs when booted from a "
+"Timeshift snapshot."
+msgstr "未偵測到快照：此應用程式僅在從 Timeshift 快照開機時執行。"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 191
 msgid "Did you really boot into the snapshot?"
-msgstr "Har du virkelig startet opp i øyeblikksbildet?"
+msgstr "您確定是從快照開機的嗎？"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 197
 msgid "Error"
-msgstr "Feil"
+msgstr "錯誤"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 198
 msgid "Could not parse snapshot information"
-msgstr "Kunne ikke analysere informasjonen om øyeblikksbildet"
+msgstr "無法解析快照資訊"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 231
 msgid "Close"
-msgstr "Lukk"
+msgstr "關閉"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 243
 msgid "File"
-msgstr "Fil"
+msgstr "檔案"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 249
 msgid "Date"
-msgstr "Dato"
+msgstr "日期"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 255
 msgid "Time"
-msgstr "Tid"
+msgstr "時間"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 295
 msgid ""
 "The system was booted from a restore point (Snapshot).\n"
 "\n"
 "To make this restore point the default boot option, click the button below."
 msgstr ""
-"Systemet ble startet fra et gjenopprettingspunkt (øyeblikksbilde).\n"
+"系統是從還原點（快照）開機的。\n"
 "\n"
-"For å gjøre dette gjenopprettingspunktet til standard oppstartsalternativ, klikk på knappen nedenfor."
+"若要將此還原點設為預設開機選項，請按下方的按鈕。"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 322
 msgid "Restore system to this snapshot"
-msgstr "Gjenopprett systemet til dette øyeblikksbildet"
+msgstr "將系統還原至此快照"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 309
 msgid "Restoring..."
-msgstr "Gjenoppretter..."
+msgstr "正在還原..."
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 330
 msgid "Checking system state..."
-msgstr "Sjekker systemtilstand..."
+msgstr "正在檢查系統狀態..."
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 337
 msgid "Restoration completed. Checking system consistency..."
-msgstr "Gjenoppretting fullført. Sjekker systemkonsistens..."
+msgstr "還原完成。正在檢查系統一致性..."
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 370
 msgid "Restoration completed successfully! Please reboot the system."
-msgstr "Gjenoppretting fullført! Vennligst start systemet på nytt."
+msgstr "還原成功！請重新開機。"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 374
 msgid "Restart"
-msgstr "Start på nytt"
+msgstr "重新開機"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 385
 msgid "Error: {}"
-msgstr "Feil: {}"
+msgstr "錯誤：{}"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 284
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 389
 msgid "Restore System"
-msgstr "Gjenopprett system"
+msgstr "還原系統"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 398
 msgid "Reboot Error"
-msgstr "Omstartsfeil"
+msgstr "重新開機錯誤"
 
-#
 # File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 399
 msgid "Could not restart system: {}"
-msgstr "Kunne ikke starte systemet på nytt: {}"
+msgstr "無法重新開機：{}"
 
-#
-# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 487
+# File: grub-btrfs-timeshift/grub-btrfs-timeshift/usr/share/grub-btrfs-timeshift/biglinux-snapshot-restore.py, line: 501
 msgid "OK"
-msgstr "OK"
+msgstr "確定"
