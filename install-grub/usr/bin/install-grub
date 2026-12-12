@@ -95,7 +95,7 @@ scan_paths() {
     while read -r path; do
         [[ $'\n'$paths$'\n' == *$'\n'"$path"$'\n'* ]] || paths+=$'\n'$path
     done < <(mount | grep -e 'efi type vfat' | cut -d' ' -f3)
-    echo $paths
+    printf '%s\n' "$paths"
 }
 
 bootloader_id="$(config_item GRUB_DISTRIBUTOR | cut -d' ' -f1)"
@@ -158,13 +158,13 @@ fi
 
 if [[ $grub_type == "EFI" ]]; then
     current_boot_entry="$(efibootmgr | awk 'match($0,/^BootCurrent: ([0-9a-fA-F]{4})$/,out) { current=out[1] } match($0,/^Boot([0-9a-fA-F]{4})\*? ([^:]+)\t/,out) { if (out[1]==current) print out[2] }')"
-    bootnum=$(efibootmgr | grep -e $bootloader_id | grep -oP '^Boot\K[0-9A-F]+')
+    bootnum=$(efibootmgr | grep -e "$bootloader_id" | grep -oP '^Boot\K[0-9A-F]+')
     for path in $(scan_paths); do
         if [[ -e $path ]]; then
             efi_directory="$path"
             $debug && echo "[D] Checking EFI-Directory: $efi_directory"
             if [[ ! -z "$efi_directory" ]]; then
-                efi_source_file="$(find $path -iwholename "*$bootloader_id/$efi_grub_file")"
+                efi_source_file="$(find "$path" -iwholename "*$bootloader_id/$efi_grub_file")"
                 $debug && [[ -e "$efi_source_file" ]] && echo "[D] Found EFI Bootloader: $efi_source_file"
                 # Another system's ESP can be mounted first.
                 [[ -e "$efi_source_file" ]] && break
@@ -247,7 +247,7 @@ fi
 # message the user about checking priorities
 if [[ "$grub_type" == "EFI" ]] && [[ "${current_boot_entry,,}" != "${bootloader_id,,}" ]] \
     && [[ "$failed_update" == "false" ]]; then
-    printf "Warning: GRUB bootloader at '%s' was updated.\n" "$(dirname $efi_source_file)"
+    printf "Warning: GRUB bootloader at '%s' was updated.\n" "$(dirname "$efi_source_file")"
     printf "Your booted entry '%s' is not the same as '%s'.\n" "${current_boot_entry}" "${bootloader_id}"
     printf "This may be a rescue ISO, but if not check your EFI boot priority.\n"
 fi
