@@ -158,7 +158,8 @@ fi
 
 if [[ $grub_type == "EFI" ]]; then
     current_boot_entry="$(efibootmgr | awk 'match($0,/^BootCurrent: ([0-9a-fA-F]{4})$/,out) { current=out[1] } match($0,/^Boot([0-9a-fA-F]{4})\*? ([^:]+)\t/,out) { if (out[1]==current) print out[2] }')"
-    bootnum=$(efibootmgr | grep -e "$bootloader_id" | grep -oP '^Boot\K[0-9A-F]+')
+    # With no distributor name there is no entry of ours to find.
+    [[ -n $bootloader_id ]] && bootnum=$(efibootmgr | grep -e "$bootloader_id" | grep -oP '^Boot\K[0-9A-F]+')
     for path in $(scan_paths); do
         if [[ -e $path ]]; then
             efi_directory="$path"
