@@ -44,6 +44,7 @@ config_item()
     if [ -e "$x" ]; then
 	# Lose any output here so we don't confuse our
 	# caller. The xen packages echo stuff here, Aargh!
+      # shellcheck source=/dev/null
       . "$x" > /dev/null
     fi
   done
@@ -110,6 +111,7 @@ debug=false
 interactive=false
 conf_file=/etc/install-grub.conf
 if test -f $conf_file ; then
+  # shellcheck source=/dev/null
   . $conf_file
 fi
 [[ -e "/var/lib/pacman/db.lck" ]] && interactive=false
